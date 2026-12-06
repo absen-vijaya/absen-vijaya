@@ -8,7 +8,7 @@ let root, arah, ulang, nama = '', akhirVid;
 
 // ---------- panggung video ----------
 function siapkan(el) {
-  if (!document.querySelector('link[data-lg]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="fitur/login/login.css?v=1.0.2" data-lg>');
+  if (!document.querySelector('link[data-lg]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="fitur/login/login.css?v=1.0.3" data-lg>');
   el.innerHTML = '<div class="lg"><div class="lg-bg"></div><div class="lg-v"></div><section class="lg-p" id="lgp" aria-live="polite"></section></div>';
   root = el.firstChild; arah = null; isiVideo();
   removeEventListener('resize', ubahUkuran); addEventListener('resize', ubahUkuran);
