@@ -1,86 +1,155 @@
-// FITUR LOGIN · masuk (nama + PIN 6 angka), ganti PIN, pasang admin pertama (?pasang).
-import { $, esc, toast, sambilMuat, call, panggil, setSesi, buka, S } from '../../js/inti.js';
+// FITUR LOGIN · panggung video Ippo (sapa/cek/gong/salah) + panel kaca.
+// Masuk (nama + PIN 6 angka), ganti PIN, pasang admin pertama (?pasang).
+// HP tegak: 2 langkah (nama, lalu PIN). Miring/laptop: nama + PIN sekaligus. Laptop bisa ketik angka di keyboard.
+import { $, toast, sambilMuat, call, panggil, setSesi, buka } from '../../js/inti.js';
 
-const LOGO = `<div class="logo" aria-hidden="true">AV</div>`;
-const pad = () => `<div class="dots">${'<i></i>'.repeat(6)}</div><div class="keys">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k =>
+const miring = () => matchMedia('(orientation:landscape)').matches;
+let root, arah, ulang, nama = '', akhirVid;
+
+// ---------- panggung video ----------
+function siapkan(el) {
+  if (!document.querySelector('link[data-lg]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="fitur/login/login.css" data-lg>');
+  el.innerHTML = '<div class="lg"><div class="lg-v"></div><section class="lg-p" id="lgp" aria-live="polite"></section></div>';
+  root = el.firstChild; arah = null; isiVideo();
+  removeEventListener('resize', ubahUkuran); addEventListener('resize', ubahUkuran);
+  removeEventListener('keydown', ketik); addEventListener('keydown', ketik);
+  return $('#lgp', root);
+}
+function isiVideo() {
+  const o = miring() ? 'l' : 'p'; if (arah === o) return; arah = o;
+  $('.lg-v', root).innerHTML = ['sapa', 'cek', 'gong', 'salah'].map(n =>
+    `<video data-n="${n}" muted playsinline preload="auto" poster="video/${n}_${o}.jpg" src="video/${n}_${o}.mp4"></video>`).join('');
+  putar('sapa');
+}
+// Putar satu adegan. cek diulang terus selama menunggu server; lainnya berhenti di gambar terakhir.
+function putar(n, lalu) {
+  clearTimeout(akhirVid);
+  root?.querySelectorAll('.lg-v video').forEach(v => {
+    const ini = v.dataset.n === n; v.classList.toggle('on', ini); v.onended = null;
+    if (!ini) return v.pause();
+    v.muted = true; v.loop = n === 'cek'; try { v.currentTime = 0; } catch (e) { /* belum siap */ }
+    v.play().catch(() => {});
+    if (lalu) { let sudah = false; const go = () => { if (!sudah) { sudah = true; lalu(); } };
+      v.onended = go; akhirVid = setTimeout(go, 4500); }        // cadangan bila video gagal diputar
+  });
+}
+function ubahUkuran() {
+  if (!root?.isConnected) { removeEventListener('resize', ubahUkuran); removeEventListener('keydown', ketik); return; }
+  const lama = arah; isiVideo(); atur(); if (lama !== arah && ulang) ulang();
+}
+// Miring: panel di kanan garis emas, berakhir sebelum meja (posisi dihitung dari gambar video 1920x1080).
+function atur() {
+  const p = $('#lgp', root), vs = root.querySelectorAll('.lg-v video'); if (!p) return;
+  p.removeAttribute('style'); vs.forEach(v => (v.style.objectPosition = '')); if (!miring()) return;
+  const W = innerWidth, H = innerHeight, k = Math.max(W / 1920, H / 1080), oy = (H - 1080 * k) / 2, m = Math.max(16, W * .025);
+  const atas = Math.max(m, oy + m), bawah = Math.max(atas + 260, Math.min(H - m, oy + 1080 * k * .852 - m));
+  // Layar kurang lebar (iPad 4:3): geser video ke kiri (maks 12%, hanya buang tepi kiri) supaya panel tetap di kanan garis emas.
+  let garis = 1920 * k * .524; const geser = Math.min(Math.max(0, 300 + 2 * m - (W - garis)), 1920 * k * .12);
+  if (geser) { garis -= geser; vs.forEach(v => (v.style.objectPosition = `${-geser}px center`)); }
+  const kiri = garis + m, lebar = Math.max(240, Math.min(W - m - kiri, 460));
+  Object.assign(p.style, { left: kiri + (W - m - kiri - lebar) / 2 + 'px', width: lebar + 'px', top: atas + 'px', height: Math.min(bawah, H - m) - atas + 'px' });
+}
+
+// ---------- papan angka (layar + keyboard) ----------
+const pad = () => `<div class="dots">${'<i></i>'.repeat(6)}</div><p class="lg-st" role="status"></p><div class="keys">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k =>
   k === '' ? '<span></span>' : `<button type="button" data-k="${k}" aria-label="${k === '⌫' ? 'Hapus' : k}">${k}</button>`).join('')}</div>`;
-
-// Papan angka: memanggil selesai(pin) saat 6 angka terisi.
+let tekan = null;                                         // papan aktif, dipakai juga oleh keyboard
 function pasangPad(el, selesai) {
   let pin = '', sibuk = false;
   const gambar = () => el.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('isi', i < pin.length));
   const kunci = v => { sibuk = v; el.querySelector('.keys').classList.toggle('mati', v); };
-  el.querySelector('.keys').onclick = async e => {
-    const k = e.target.closest('button')?.dataset.k; if (k == null || sibuk) return;
-    pin = k === '⌫' ? pin.slice(0, -1) : (pin + k).slice(0, 6); gambar();
+  tekan = async k => {
+    if (sibuk) return; pin = k === '⌫' ? pin.slice(0, -1) : (pin + k).slice(0, 6); gambar();
     if (pin.length === 6) { kunci(true); try { await selesai(pin); } finally { pin = ''; gambar(); kunci(false); } }
   };
+  el.querySelector('.keys').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (k != null) tekan(k); };
 }
-const pesan = (el, t, jenis = 'err') => { const p = el.querySelector('.pesan'); p.className = 'pesan ' + jenis; p.textContent = t; };
+function ketik(e) {
+  if (!tekan || !root?.isConnected || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.activeElement?.tagName === 'INPUT') { if (e.key === 'Enter' && miring() && $('#u', root)) { e.preventDefault(); document.activeElement.blur(); } return; }
+  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); tekan(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); tekan('⌫'); }
+}
+const st = (t, err) => { const p = $('.lg-st', root); if (p) { p.textContent = t; p.classList.toggle('err', !!err); } };
+const sapa = () => { const j = new Date().getHours(); return `Selamat ${j < 11 ? 'pagi' : j < 15 ? 'siang' : j < 18 ? 'sore' : 'malam'}, silakan absen.`; };
+const cekNama = u => /^[a-z0-9._]{3,24}$/.test(u);
 
+// ---------- masuk ----------
 export function tampil(el, mode, wajib) {
-  if (mode === 'ganti') return ganti(el, wajib);
-  if (mode === 'pasang') return pasang(el);
-  el.innerHTML = `<section class="kartu masuk">${LOGO}<h1>ABSEN VIJAYA</h1><p class="sub">Silakan masuk untuk mulai absen.</p>
-    <form id="f1"><label>Nama pengguna<input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" required></label>
-    <button class="btn utama">Lanjut</button></form>
-    <div id="f2" hidden><p class="siapa">Masuk sebagai <b id="nm"></b> <button type="button" class="link" id="gantiU">Bukan saya? Ganti</button></p>
-    <p class="sub">Masukkan kode rahasia 6 angka.</p>${pad()}</div>
-    <p class="pesan" role="status"></p><p class="catatan">Akun dikunci 15 menit setelah 3 kali salah.</p></section>`;
-  const f1 = $('#f1', el), f2 = $('#f2', el);
-  f1.onsubmit = e => { e.preventDefault(); const u = $('#u', el).value.trim().toLowerCase();
-    if (!/^[a-z0-9._]{3,24}$/.test(u)) return pesan(el, 'Nama pengguna 3-24 huruf kecil atau angka, tanpa spasi.');
-    $('#nm', el).textContent = u; f1.hidden = true; f2.hidden = false; pesan(el, ''); };
-  $('#gantiU', el).onclick = () => { f2.hidden = true; f1.hidden = false; $('#u', el).focus(); };
-  pasangPad(f2, async pin => {
-    pesan(el, 'Memeriksa kode…', 'info');
+  const p = siapkan(el);
+  if (mode === 'ganti') return ganti(p, wajib);
+  if (mode === 'pasang') return pasang(p);
+  ulang = () => masuk($('#lgp', root)); masuk(p);
+}
+function masuk(p, langkah2) {
+  tekan = null; putar('sapa');
+  const kepala = `<h1>ABSEN VIJAYA</h1><p class="sub">${sapa()}</p>`;
+  const isian = `<input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" placeholder="Nama pengguna" aria-label="Nama pengguna">`;
+  if (miring()) p.innerHTML = kepala + isian + pad();
+  else if (!langkah2) p.innerHTML = kepala + `<form id="f1">${isian}<p class="lg-st" role="status"></p><button class="btn">Lanjut</button></form>`;
+  else p.innerHTML = `<div class="lg-who"><span id="nm"></span> · <button type="button" id="bukan">Bukan saya?</button></div>` + pad();
+  atur();
+  const u = $('#u', p); if (u) { u.value = nama; u.oninput = () => (nama = u.value.trim().toLowerCase()); }
+  if (!miring() && !langkah2) {
+    $('#f1', p).onsubmit = e => { e.preventDefault(); nama = u.value.trim().toLowerCase();
+      if (!cekNama(nama)) return st('Nama pengguna 3–24 huruf kecil atau angka, tanpa spasi.', 1);
+      masuk(p, true); };
+    return u.focus();
+  }
+  if (langkah2) { $('#nm', p).textContent = nama; $('#bukan', p).onclick = () => masuk(p); st('Ketik 6 angka kode rahasia'); }
+  else { st('Ketik nama, lalu 6 angka kode rahasia'); if (!nama) u.focus(); }
+  pasangPad(p, async pin => {
+    if (!cekNama(nama)) { st('Isi dulu nama pengguna yang benar.', 1); return u?.focus(); }
+    st('Ippo sedang memeriksa kode…'); putar('cek');
     try {
-      const d = await panggil('masuk', { p_username: $('#u', el).value.trim().toLowerCase(), p_pin: pin });
-      setSesi(d.token, d.user); pesan(el, '');
-      if (d.wajibGanti) return ganti(el, true);
+      const d = await panggil('masuk', { p_username: nama, p_pin: pin });
+      setSesi(d.token, d.user); st('Kode benar!');
+      await new Promise(r => putar('gong', r));
+      if (d.wajibGanti) return ganti(p, true);
       toast('Berhasil masuk\nSelamat datang, ' + d.user.nama + '.'); buka('beranda');
-    } catch (e) { pesan(el, e.pesan); }
+    } catch (e) { st(e.pesan || 'Gagal masuk. Coba lagi.', 1); putar('salah', () => putar('sapa')); }
   });
-  $('#u', el).focus();
 }
 
-// Ganti PIN: kode lama (kecuali kode sementara), lalu kode baru 2 kali.
-function ganti(el, wajib) {
-  el.innerHTML = `<section class="kartu masuk">${LOGO}<h1>Buat kode baru</h1><p class="sub" id="lang"></p>${pad()}
-    <p class="pesan" role="status"></p><button class="link" id="batal" type="button">Nanti saja, kembali</button></section>`;
-  let tahap = 0, lama = '', baru = '';
-  const judul = ['Masukkan kode lama Anda.', 'Pilih 6 angka baru yang mudah Anda ingat.', 'Ulangi kode baru sekali lagi.'];
-  // Kode sementara dari admin: tidak perlu kode lama, dan tidak bisa dibatalkan.
-  if (wajib) { tahap = 1; $('#batal', el).hidden = true; }
-  $('#lang', el).textContent = (wajib ? 'Kode sementara hanya berlaku sekali. ' : '') + judul[tahap];
-  $('#batal', el).onclick = () => buka('beranda');
-  pasangPad(el.querySelector('.kartu'), async pin => {
+// ---------- ganti PIN: kode lama (kecuali kode sementara), lalu kode baru 2 kali ----------
+function ganti(p, wajib) {
+  ulang = null; putar('sapa');
+  p.innerHTML = `<h1>BUAT KODE BARU</h1><p class="sub" id="lang"></p>${pad()}<button class="link" id="batal" type="button">Nanti saja, kembali</button>`;
+  atur();
+  const judul = ['Masukkan kode lama.', 'Pilih 6 angka baru yang mudah diingat.', 'Ulangi kode baru sekali lagi.'];
+  let tahap = wajib ? 1 : 0, lama = '', baru = '';
+  if (wajib) $('#batal', p).hidden = true;              // kode sementara dari admin wajib diganti
+  const tulis = () => ($('#lang', p).textContent = (wajib && tahap === 1 ? 'Kode sementara hanya berlaku sekali. ' : '') + judul[tahap]);
+  tulis(); $('#batal', p).onclick = () => buka('beranda');
+  pasangPad(p, async pin => {
+    st('');
     if (tahap === 0) { lama = pin; tahap = 1; }
     else if (tahap === 1) { baru = pin; tahap = 2; }
-    else if (pin !== baru) { tahap = 1; pesan(el, 'Kode tidak sama. Ulangi dari kode baru.'); }
+    else if (pin !== baru) { tahap = 1; st('Kode tidak sama. Ulangi dari kode baru.', 1); putar('salah', () => putar('sapa')); }
     else {
-      pesan(el, 'Menyimpan kode baru…', 'info');
-      try { await call('ganti_pin', { p_lama: lama, p_baru: baru }); toast('Kode berhasil diganti\nGunakan kode baru saat masuk berikutnya.'); return buka('beranda'); }
-      catch (e) { pesan(el, e.pesan); tahap = e.kode === 'LOGIN' ? 0 : 1; }
+      st('Menyimpan kode baru…'); putar('cek');
+      try { await call('ganti_pin', { p_lama: lama, p_baru: baru }); await new Promise(r => putar('gong', r));
+        toast('Kode berhasil diganti\nPakai kode baru saat masuk berikutnya.'); return buka('beranda'); }
+      catch (e) { st(e.pesan || 'Gagal menyimpan. Coba lagi.', 1); tahap = e.kode === 'LOGIN' ? 0 : 1; putar('salah', () => putar('sapa')); }
     }
-    if (tahap < 3) $('#lang', el).textContent = judul[tahap];
+    tulis();
   });
 }
 
-// Pasang admin pertama (sekali saja, pakai kode pasang dari hasil SQL).
-function pasang(el) {
-  el.innerHTML = `<section class="kartu masuk">${LOGO}<h1>Pasang admin pertama</h1>
-    <p class="sub">Hanya dipakai sekali. Kode pasang ada di hasil SQL Supabase.</p>
+// ---------- pasang admin pertama (sekali saja, kode pasang dari hasil SQL) ----------
+function pasang(p) {
+  ulang = null; tekan = null;
+  p.innerHTML = `<h1>PASANG ADMIN</h1><p class="sub">Hanya sekali. Kode pasang ada di hasil SQL Supabase.</p>
     <form id="fp"><label>Kode pasang<input id="k" autocomplete="off" maxlength="12" required></label>
     <label>Nama lengkap<input id="n" maxlength="60" required></label>
     <label>Nama pengguna<input id="u" autocapitalize="none" spellcheck="false" maxlength="24" required></label>
     <label>Kode rahasia 6 angka<input id="p" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" required></label>
-    <button class="btn utama" id="ok">Buat admin</button></form><p class="pesan" role="status"></p></section>`;
-  $('#fp', el).onsubmit = e => { e.preventDefault();
-    sambilMuat($('#ok', el), 'Membuat admin…', async () => {
+    <p class="lg-st" role="status"></p><button class="btn" id="ok">Buat admin</button></form>`;
+  atur();
+  $('#fp', p).onsubmit = e => { e.preventDefault();
+    sambilMuat($('#ok', p), 'Membuat admin…', async () => {
       try {
-        await panggil('pasang_admin', { p_kode: $('#k', el).value, p_username: $('#u', el).value, p_nama: $('#n', el).value, p_pin: $('#p', el).value });
-        toast('Admin berhasil dibuat\nSilakan masuk.'); history.replaceState(null, '', location.pathname); tampil(el);
-      } catch (x) { pesan(el, x.pesan); }
+        await panggil('pasang_admin', { p_kode: $('#k', p).value, p_username: $('#u', p).value, p_nama: $('#n', p).value, p_pin: $('#p', p).value });
+        toast('Admin berhasil dibuat\nSilakan masuk.'); history.replaceState(null, '', location.pathname); ulang = () => masuk($('#lgp', root)); masuk(p);
+      } catch (x) { st(x.pesan || 'Gagal membuat admin.', 1); }
     }); };
 }
