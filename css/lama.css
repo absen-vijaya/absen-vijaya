@@ -1,5 +1,6 @@
 /* GAYA APLIKASI LAMA (Stylesheet + PenggajianCSS, disalin apa adanya; #toast diganti #atoast).
    Hanya aktif setelah masuk (lihat js/inti.js), supaya layar login tidak terganggu. */
+html,body,button,a,input,label,[data-act]{touch-action:manipulation}
 #layar.app{display:block;min-height:0;padding:0}#toast{display:none!important}
 
 /* Layout concept: konsol tipis bergaya kaca. HP: kolom tunggal + menu bawah. Laptop: menu samping + dua kolom.
