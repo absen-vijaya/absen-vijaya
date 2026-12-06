@@ -100,7 +100,10 @@ function masuk(p, langkah2) {
     return u.focus();
   }
   if (langkah2) { $('#nm', p).textContent = nama; $('#bukan', p).onclick = () => masuk(p); st('Ketik 6 angka kode rahasia'); }
-  else { st('Ketik nama, lalu 6 angka kode rahasia'); if (!nama) u.focus(); }
+  else {  // miring/laptop: Enter atau Tab di kolom nama = pindah ke PIN, angka berikutnya langsung masuk PIN
+    const ket = () => st(document.activeElement === u ? 'Ketik nama, lalu tekan Enter' : 'Ketik 6 angka kode rahasia');
+    u.onfocus = u.onblur = () => setTimeout(ket); u.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); u.blur(); } };
+    nama ? ket() : u.focus(); }
   pasangPad(p, async pin => {
     if (!cekNama(nama)) { st('Isi dulu nama pengguna yang benar.', 1); return u?.focus(); }
     st('Ippo sedang memeriksa kode…'); putar('cek');
