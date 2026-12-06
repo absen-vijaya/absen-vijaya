@@ -8,7 +8,7 @@ let root, arah, ulang, nama = '', akhirVid;
 
 // ---------- panggung video ----------
 function siapkan(el) {
-  if (!document.querySelector('link[data-lg]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="fitur/login/login.css" data-lg>');
+  if (!document.querySelector('link[data-lg]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="fitur/login/login.css?v=1.0.2" data-lg>');
   el.innerHTML = '<div class="lg"><div class="lg-bg"></div><div class="lg-v"></div><section class="lg-p" id="lgp" aria-live="polite"></section></div>';
   root = el.firstChild; arah = null; isiVideo();
   removeEventListener('resize', ubahUkuran); addEventListener('resize', ubahUkuran);
@@ -46,7 +46,7 @@ function atur() {
   // Layar lebih lebar dari 16:9 (laptop): video utuh setinggi layar (papan nama & meja tidak terpotong), sisa kanan diisi latar marmer buram.
   const lebarSekali = W / H > 16 / 9; root.classList.toggle('lebar', lebarSekali);
   const k = lebarSekali ? H / 1080 : Math.max(W / 1920, H / 1080), oy = (H - 1080 * k) / 2;
-  const atas = Math.max(m, oy + m), bawah = Math.max(atas + 260, H < 520 ? H - m : Math.min(H - m, oy + 1080 * k * .852 - m));  // HP miring: panel setinggi layar
+  const atas = Math.max(m, oy + m), bawah = Math.max(atas + 260, H < 520 || $('#fp', p) ? H - m : Math.min(H - m, oy + 1080 * k * .852 - m));  // HP miring: panel setinggi layar
   // Layar kurang lebar (iPad 4:3): geser video ke kiri (maks 12%, hanya buang tepi kiri) supaya panel tetap di kanan garis emas.
   let garis = 1920 * k * .524; const geser = lebarSekali ? 0 : Math.min(Math.max(0, 300 + 2 * m - (W - garis)), 1920 * k * .12);
   if (geser) { garis -= geser; vs.forEach(v => (v.style.objectPosition = `${-geser}px center`)); }
