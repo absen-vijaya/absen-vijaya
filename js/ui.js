@@ -110,3 +110,10 @@ export function closeSheet() { const w = $('#sheetwrap'); if (w) { w.hidden = tr
 /* ---------- data bersama halaman (diisi menu Absen dari server; dibaca menu lain) ---------- */
 export const A = { off: 0, set: {}, toko: [], day: { state: 'belum' }, tgl: '', tutup: false, libur: false, wajib: [], lastLoad: 0, page: '' };
 export const nowMs = () => Date.now() + A.off;
+
+/* ---------- titik merah di menu (mis. Bintang baru, tanggal WAJIB MASUK baru) ---------- */
+export function titikMenu(k, on) {
+  const a = document.querySelector('#navin a[data-go="' + k + '"]'); if (!a) return;
+  const d = a.querySelector('.nd');
+  if (on && !d) a.insertAdjacentHTML('beforeend', '<i class="nd" aria-hidden="true"></i>'); else if (!on && d) d.remove();
+}
