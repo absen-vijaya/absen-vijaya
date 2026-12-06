@@ -1,6 +1,7 @@
 // INTI · Kerangka aplikasi: status, layar, toast, loading tombol, buka fitur, panggil server bertiket.
 // Fitur TIDAK saling panggil langsung; semua lewat fungsi di file ini.
 import { panggil } from './data.js';
+import { CONFIG } from './config.js';
 
 export const S = { tok: null, user: null };
 const fitur = {};                                   // kode fitur yang sudah dimuat (sekali saja)
@@ -35,10 +36,21 @@ export { panggil };
 
 // Buka fitur: kode fitur diambil saat pertama dibuka, lalu disimpan.
 export async function buka(nama, ...arg) {
-  const peta = { login: '../fitur/login/login.js', beranda: '../fitur/beranda/beranda.js' };
-  try { fitur[nama] ||= await import(peta[nama]); }
+  const peta = { login: '../fitur/login/login.js', beranda: '../fitur/app/app.js' };   // beranda = kerangka aplikasi (tampilan lama)
+  try { fitur[nama] ||= await import(peta[nama]); await gayaLama(nama === 'beranda'); }
   catch (e) { $('#layar').innerHTML = `<div class="muat">Halaman gagal dimuat. Periksa sinyal lalu muat ulang.<button class="btn" id="ulang">Muat ulang</button></div>`; $('#ulang').onclick = () => location.reload(); return; }
   return fitur[nama].tampil($('#layar'), ...arg);
+}
+
+// Gaya aplikasi lama (css/lama.css) hanya aktif setelah masuk; gaya inti dimatikan saat itu supaya tidak bertabrakan.
+function gayaLama(nyala) {
+  let l = document.getElementById('css-lama');
+  document.getElementById('css-inti').disabled = nyala;
+  if (!nyala) { if (l) l.disabled = true; $('#layar').className = ''; return; }
+  if (l) { l.disabled = false; return; }
+  l = Object.assign(document.createElement('link'), { id: 'css-lama', rel: 'stylesheet', href: 'css/lama.css?v=' + CONFIG.VERSI });
+  document.head.append(l);
+  return new Promise(ok => { l.onload = l.onerror = ok; setTimeout(ok, 5000); });   // tunggu gaya siap supaya tidak berkedip
 }
 
 // Pasang service worker (agar bisa dipasang seperti aplikasi). Gagal = aplikasi tetap jalan biasa.
