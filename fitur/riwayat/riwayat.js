@@ -1,19 +1,21 @@
 // FITUR RIWAYAT (admin & staf) · tampilan sama dengan aplikasi lama (JS_Riwayat). Staf hanya melihat datanya sendiri.
-// Tab Data Arsip & tombol arsip menyusul di tahap arsip (data lama di Google Sheet). Tanggal merah menyusul di tahap Libur.
+// Tab Data Arsip & tombol arsip menyusul di tahap arsip (data lama di Google Sheet).
 import { S, call, setSesi, buka as bukaInti } from '../../js/inti.js';
 import { CONFIG } from '../../js/config.js';
 import { $, esc, svg, A, nowMs, ymdWib, ymdAdd, openSheet, closeSheet } from '../../js/ui.js';
+import { merah, hbChip, hbButuh } from '../../js/hb.js';
 
 const H = { range: '7', from: '', to: '', filter: 'semua', who: 'semua', limit: 8, open: {}, data: null, cache: {}, seq: 0, loading: false, err: '' };
 const fDs = new Intl.DateTimeFormat('id-ID', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const fmtTgl = t => { const p = String(t).split('-'); return fDs.format(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))).replace(/\./g, ''); };
 const hariIni = () => ymdWib(nowMs());
 const adm = () => S.user?.peran === 'admin';
-let el = null;
+let el = null, siapa = '';
 
 /* ---------- dipanggil kerangka aplikasi ---------- */
 export function buka(e) {
   el = e;
+  if (siapa !== S.user?.u) { siapa = S.user?.u; Object.assign(H, { who: 'semua', filter: 'semua', range: '7', open: {}, data: null, cache: {}, staf: null }); }   // ganti akun: data lama dibuang
   if (!el._rw) { el._rw = 1; el.addEventListener('click', klik); el.addEventListener('change', ubah); }
   H.limit = 8; muat();
 }
@@ -50,7 +52,7 @@ function kartu(r, a, batas) {
   else if (r.ist && r.istStatus === 'Lupa Selesai') { istVal = 'Lupa Selesai'; istCls = 'wr'; istSub = r.auto ? 'Ditutup otomatis' : 'Tidak diselesaikan'; }
   else if (r.ist) { istVal = 'Berjalan'; istSub = 'Mulai ' + r.ist; }
   const op = H.open[r.id], ini = String(r.n || '').split(' ').map(w => w.charAt(0)).join('').slice(0, 2);
-  return `<article class="rec"><div class="rec-h"><div><div class="d">${svg('cal', 16)}${esc(fmtTgl(r.tgl))}</div>${a ? `<div class="nm">${esc(r.n)}</div>` : ''}</div><div class="badges">${b.join('')}</div></div>` +
+  return `<article class="rec"><div class="rec-h"><div><div class="d">${svg('cal', 16)}${esc(fmtTgl(r.tgl))}</div>${merah(r.tgl) ? '<div class="hbrec">' + hbChip(r.tgl) + '</div>' : ''}${a ? `<div class="nm">${esc(r.n)}</div>` : ''}</div><div class="badges">${b.join('')}</div></div>` +
     `<div class="times"><div class="ph" aria-hidden="true"><b class="num" style="font-size:15px">${esc(ini)}</b>${svg('camera', 13)}</div>` +
     `<div class="${r.late ? 'bad' : ''}"><small>Masuk</small><b>${esc(r.masuk || '--:--')}</b><em>${r.late ? '+' + r.lateMin + ' menit' : (r.maaf ? 'Dimaafkan' : 'Tepat waktu')}</em></div>` +
     `<div class="${istCls}"><small>Istirahat</small><b>${esc(istVal)}</b><em>${esc(istSub)}</em></div>` +
@@ -71,6 +73,7 @@ function skRiwayat(a) {
 }
 function gambar() {
   if (A.page !== 'riwayat' || !el) return;
+  hbButuh([rentang().dari, rentang().sampai], gambar);
   const a = adm(), d = H.data, list = d ? d.baris : [], shown = list.slice(0, H.limit), t = hariIni(), r = rentang(), batas = d?.batas || 60;
   let h = '<div class="card stack" style="gap:12px">' + (a ? '' : '<div class="row"><span class="eyebrow">Hanya data Anda sendiri</span></div>') +
     '<div class="filters"><div class="eyebrow">Rentang waktu</div><div class="chips">' +
