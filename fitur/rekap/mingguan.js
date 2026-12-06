@@ -22,8 +22,8 @@ export const label = d => { const a = tp(d.mulai), b = tp(d.akhir); return HARI3
 
 function sel(c, u, n) {
   if (c.t === 'masuk' || c.t === 'telat') {
-    const ttl = c.kor ? 'Koreksi admin: masuk ' + c.jam + (c.pulang ? ', pulang ' + c.pulang : '') : 'Masuk ' + c.jam + (c.pulang ? ', pulang ' + c.pulang + (c.auto ? ' (otomatis)' : '') : '');
-    return `<div class="cell${c.t === 'telat' ? ' late' : ''}${c.kor ? ' kor' : ''}" title="${esc(ttl)}">${c.t === 'telat' ? '<small>TERLAMBAT</small>' : ''}${esc(c.jam)}${c.kor ? '<small class="k">KOREKSI</small>' : ''}</div>`;
+    const ttl = (c.maaf ? 'Telat dimaafkan admin. ' : '') + (c.kor ? 'Koreksi admin: masuk ' + c.jam + (c.pulang ? ', pulang ' + c.pulang : '') : 'Masuk ' + c.jam + (c.pulang ? ', pulang ' + c.pulang + (c.auto ? ' (otomatis)' : '') : ''));
+    return `<div class="cell${c.t === 'telat' ? ' late' : ''}${c.kor ? ' kor' : ''}" title="${esc(ttl)}">${c.t === 'telat' ? '<small>TERLAMBAT</small>' : ''}${esc(c.jam)}${c.kor ? '<small class="k">KOREKSI</small>' : ''}${c.maaf ? '<small>DIMAAFKAN</small>' : ''}</div>`;
   }
   if (c.t === 'libur') return '<div class="cell libur">LIBUR</div>';
   if (c.t === 'tidak') return `<button type="button" class="cell abs" data-kor="${esc(u)}|${c.tgl}" aria-label="Tidak masuk. Ketuk untuk koreksi absen ${esc(n)}">TIDAK MASUK</button>`;

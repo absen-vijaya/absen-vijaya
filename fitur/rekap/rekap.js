@@ -1,10 +1,11 @@
 // FITUR REKAP (admin) · tab HARI INI + pengatur tab. Tampilan sama dengan aplikasi lama (JS_Rekap + mskAdmin).
-// Tab lain di file sendiri: mingguan.js (+ excel.js), foto.js. Bintang menyusul (tahap Libur + Bintang).
+// Tab lain di file sendiri: mingguan.js (+ excel.js), foto.js, bukti.js. Bintang menyusul (tahap Libur + Bintang).
 import { S, call } from '../../js/inti.js';
 import { $, esc, svg, A, nowMs, wib, dow, openSheet, closeSheet } from '../../js/ui.js';
 import { R, tabs, fmtTgl, pgSk, skBaris, skOrang, SK_N, ambilFoto, bangunkanFoto } from './bersama.js';
 import * as WK from './mingguan.js';
 import * as FT from './foto.js';
+import * as BK from './bukti.js';
 
 const ASET = 'https://absen-vijaya.github.io/aset/';
 let el = null, D = null, RK = 'semua', rkT = null;
@@ -13,7 +14,7 @@ let el = null, D = null, RK = 'semua', rkT = null;
 export function buka(e) {
   el = e;
   if (!el._rk) { el._rk = 1; el.addEventListener('click', klik); el.addEventListener('input', ev => WK.input(ev)); }
-  WK.pasang(el); FT.pasang(el, lihatFoto);
+  WK.pasang(el); FT.pasang(el, lihatFoto); BK.pasang(el, lihatFoto);
   bangunkanFoto();   // server foto sudah siap saat tab Foto dibuka
   bukaTab();
 }
@@ -21,6 +22,7 @@ export function tutup() { clearInterval(rkT); }
 export async function perbarui() {
   if (R.tab === 'minggu') { if (!(await WK.muat())) throw {}; }
   else if (R.tab === 'foto') { if (!(await FT.muat())) throw {}; }
+  else if (R.tab === 'bukti') { if (!(await BK.muat())) throw {}; BK.jumlah(); }
   else if (R.tab === 'hari') { if (!(await muat())) throw {}; }
 }
 
@@ -28,6 +30,7 @@ function bukaTab() {
   clearInterval(rkT);
   if (R.tab === 'minggu') return WK.buka();
   if (R.tab === 'foto') return FT.buka();
+  if (R.tab === 'bukti') return BK.buka();
   if (R.tab === 'bintang') { el.innerHTML = tabs() + `<section class="card"><div class="note info">${svg('info', 18)}<span><b>Tab Bintang sedang dipindahkan ke aplikasi baru.</b> Sementara, pakai aplikasi lama untuk melihat Bintang.</span></div></section>`; return; }
   D ? gambar() : (el.innerHTML = tabs() + skHari());
   muat();
@@ -36,6 +39,7 @@ function bukaTab() {
 
 /* ---------- HARI INI ---------- */
 async function muat() {
+  BK.jumlah();   // lencana merah ikut diperbarui tiap Hari Ini dimuat (tiap 60 detik)
   try { D = await call('rekap_hari'); }
   catch (e) {
     if (!D && R.tab === 'hari' && A.page === 'rekap') el.innerHTML = tabs() + `<div class="empty">${esc(e.pesan || 'Rekap belum bisa dimuat.')}<br><button class="btn sm" data-rkretry="1" style="margin-top:10px">Coba lagi</button></div>`;
@@ -85,7 +89,7 @@ function gambar() {
   pasangMaskot();
 }
 function orang(x) {
-  const badge = x.state === 'libur' ? '<span class="badge warn">Libur Hari Ini</span>' : x.state === 'belum' ? '<span class="badge">Belum Absen</span>' : (x.late ? `<span class="badge err">Terlambat ${x.lateMin} menit</span>` : '<span class="badge ok">Tepat Waktu</span>');
+  const badge = x.state === 'libur' ? '<span class="badge warn">Libur Hari Ini</span>' : x.state === 'belum' ? '<span class="badge">Belum Absen</span>' : (x.late ? `<span class="badge err">Terlambat ${x.lateMin} menit</span>` : `<span class="badge ok">${x.maaf ? 'Telat Dimaafkan' : 'Tepat Waktu'}</span>`);
   const cek = x.cek && x.cek.length, over = x.lamaIst > D.batas;
   let st = '';
   if (x.state === 'istirahat') st = `<span class="badge ${over ? 'err' : 'info'}">${over ? 'Melebihi Batas · ' + x.lamaIst + ' menit' : 'Istirahat'}</span>`;
@@ -101,7 +105,7 @@ function klik(e) {
   const tb = e.target.closest('[data-rktab]');
   if (tb) { R.tab = tb.dataset.rktab; return bukaTab(); }
   if (e.target.closest('[data-rkretry]')) { el.innerHTML = tabs() + skHari(); return muat(); }
-  if (WK.klik(e, () => { D = null; }) || FT.klik(e)) return;
+  if (WK.klik(e, () => { D = null; }) || FT.klik(e) || BK.klik(e)) return;
   const b = e.target.closest('[data-rk]'); if (!b) return;
   RK = b.dataset.rk; gambar();
 }

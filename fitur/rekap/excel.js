@@ -90,7 +90,7 @@ function modelExcel(D,LBL){
     r.sel.forEach(function(c){
       var x={ha:'center',wrap:1,sz:11,garis:G};
       if(c.t==='masuk'||c.t==='telat'){
-        x.v=(c.t==='telat'?'TERLAMBAT\n':'')+c.jam+(c.kor?'\nKOREKSI':'');
+        x.v=(c.t==='telat'?'TERLAMBAT\n':'')+c.jam+(c.kor?'\nKOREKSI':'')+(c.maaf?'\nDIMAAFKAN':'');
         if(c.t==='telat'){x.isi='FFF5C518';x.warna='FF2B2100';x.b=1}
         if(c.kor)x.garis=BIRU;
       }else if(c.t==='libur'){x.v='LIBUR';x.isi='FFC62828';x.warna='FFFFFFFF';x.b=1}
