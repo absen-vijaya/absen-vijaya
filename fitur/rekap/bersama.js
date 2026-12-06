@@ -26,6 +26,13 @@ export const SK_N = '<span class="sr">Memuat…</span>';
 export const skOrang = () => `<div class="person" aria-hidden="true"><div class="top"><div class="who" style="flex:1">${pgSk('42px', 42, 10)}${skBaris(['55%', '75%'])}</div>${pgSk('80px', 24, 6)}</div><div class="meta">${pgSk('55%', 14)}${pgSk('30%', 14)}</div></div>`;
 export const skNav = () => `<div class="wk-nav" aria-hidden="true">${pgSk('52px', 52, 14)}<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">${pgSk('70%', 17)}${pgSk('40%', 13)}</div>${pgSk('52px', 52, 14)}</div>`;
 
+/* ---------- bangunkan server foto (Apps Script tidur bila lama tidak dipakai). Maks sekali per 4 menit, hasil diabaikan ---------- */
+let bangun = 0;
+export function bangunkanFoto() {
+  if (Date.now() - bangun < 240000) return; bangun = Date.now();
+  fetch(CONFIG.FOTO_URL, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+}
+
 /* ---------- foto selfie lewat penerima foto (Apps Script). k = [{id, j}] maks 12. Hasil {"id:j": src | 'x'} ---------- */
 export async function ambilFoto(k, kecil) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000); let r;

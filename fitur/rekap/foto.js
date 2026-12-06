@@ -1,18 +1,19 @@
 // FITUR REKAP · tab FOTO (Cek Foto): selfie masuk & pulang berdampingan; yang bertanda "perlu dicek" di atas.
-// Tanda hanya petunjuk, bukan bukti kecurangan. Foto kecil diambil saat kartunya hampir terlihat, 10 sekali minta, 2 rombongan bersamaan.
+// Tanda hanya petunjuk, bukan bukti kecurangan. Foto kecil diambil saat kartunya hampir terlihat: rombongan pertama 4, lalu 10; 2 rombongan bersamaan.
+// Foto yang sudah tampil disimpan selama halaman terbuka: pindah tab lalu kembali tidak mengambil ulang.
 import { S, call } from '../../js/inti.js';
 import { $$, esc, svg, A, ymdAdd } from '../../js/ui.js';
 import { R, tabs, fmtTgl, pgSk, skNav, SK_N, ambilFoto } from './bersama.js';
 
 const F = { data: null, tgl: '', err: '', src: {}, pend: {}, t: 0 };
 let el = null, lihat = null, obs = null;
-const Q = []; let jalan = 0;
+const Q = []; let jalan = 0, awal = true;   // awal: rombongan pertama kecil (4) supaya foto teratas cepat tampil
 export const pasang = (e, fnLihat) => { el = e; lihat = fnLihat; };
 export function buka() { gambar(); if (!F.data || Date.now() - F.t > 120000) muat(); }
 
 export async function muat(tgl) {
   let ok = true;
-  if (tgl !== undefined) { F.tgl = tgl; F.data = null; F.src = {}; F.pend = {}; Q.length = 0; }
+  if (tgl !== undefined) { F.tgl = tgl; F.data = null; F.src = {}; F.pend = {}; Q.length = 0; awal = true; }
   Object.keys(F.src).forEach(k => { if (F.src[k] === 'x') delete F.src[k]; });   // yang gagal dicoba lagi
   F.err = ''; if (!F.data) gambar();
   try { F.data = await call('cek_foto', { p_tgl: F.tgl || '' }); F.tgl = F.data.tgl; F.t = Date.now(); }
@@ -68,7 +69,7 @@ function pantau() {
 function ambil(list) {
   list.forEach(x => { const fk = x.dataset.fk; if (F.src[fk] || F.pend[fk]) return; F.pend[fk] = 1; Q.push(fk); });
   while (S.tok && jalan < 2 && Q.length) {
-    const grup = Q.splice(0, 10), tgl = F.tgl; jalan++;
+    const grup = Q.splice(0, awal ? 4 : 10), tgl = F.tgl; jalan++; awal = false;
     ambilFoto(grup.map(fk => { const [id, j] = fk.split(':'); return { id, j }; }), true)
       .then(d => grup.forEach(fk => { if (F.tgl === tgl) F.src[fk] = d[fk] || 'x'; }), () => grup.forEach(fk => { if (F.tgl === tgl) F.src[fk] = 'x'; }))
       .then(() => { grup.forEach(fk => { delete F.pend[fk]; cat(fk); }); jalan--; ambil([]); });

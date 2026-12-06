@@ -2,7 +2,7 @@
 // Tab lain di file sendiri: mingguan.js (+ excel.js), foto.js. Bintang menyusul (tahap Libur + Bintang).
 import { S, call } from '../../js/inti.js';
 import { $, esc, svg, A, nowMs, wib, dow, openSheet, closeSheet } from '../../js/ui.js';
-import { R, tabs, fmtTgl, pgSk, skBaris, skOrang, SK_N, ambilFoto } from './bersama.js';
+import { R, tabs, fmtTgl, pgSk, skBaris, skOrang, SK_N, ambilFoto, bangunkanFoto } from './bersama.js';
 import * as WK from './mingguan.js';
 import * as FT from './foto.js';
 
@@ -14,6 +14,7 @@ export function buka(e) {
   el = e;
   if (!el._rk) { el._rk = 1; el.addEventListener('click', klik); el.addEventListener('input', ev => WK.input(ev)); }
   WK.pasang(el); FT.pasang(el, lihatFoto);
+  bangunkanFoto();   // server foto sudah siap saat tab Foto dibuka
   bukaTab();
 }
 export function tutup() { clearInterval(rkT); }
