@@ -5,6 +5,7 @@ import { CONFIG } from '../../js/config.js';
 import { $, esc, svg, I, A, nowMs, fD, hm, pad, uuid, devId, ymdWib, toast } from '../../js/ui.js';
 import { X, lapor } from './keadaan.js';
 import { locInfo, getPos, gpsProg, refreshPos, mountMap, lepasPeta } from './lokasi.js';
+import { muatCoba, kotakCoba } from './bukti.js';
 import { CAM, camHost, startCam, stopCam, ambilFoto, pasangFile, fotoKecil, faceSt, FMSG } from './kamera.js';
 
 const STEP = ['Belum', 'Kerja', 'Istirahat', 'Pulang'], JUDUL = { masuk: 'Absen masuk', istirahat: 'Istirahat', selesai: 'Selesai istirahat', pulang: 'Absen pulang' };
@@ -41,6 +42,7 @@ async function muat() {
   const B = await call('beranda');
   Object.assign(A, { off: B.server.ms - Date.now(), set: B.set, toko: B.toko, day: B.hariIni, tgl: B.server.tgl, tutup: B.tutup, libur: !!B.libur, wajib: B.wajib || [], lastLoad: Date.now() });
   X.over = false;
+  muatCoba().then(gambar);   // bukti percobaan: tidak menahan tampilan beranda
 }
 
 /* ---------- kartu-kartu (sama dengan versi lama) ---------- */
@@ -148,7 +150,7 @@ function gambar() {
     '<section class="card" id="mapcard"><div class="row"><h2>' + I('target', 18) + 'Posisi Anda</h2><span class="badge ' + (inside ? 'ok' : (L1 ? 'warn' : '')) + '"><span class="beacon"></span>' + (L1 ? (inside ? 'Di Area' : 'Di Luar Area') : 'Menunggu lokasi') + '</span></div>' +
     '<div class="mapbox"><div id="mapslot"></div>' + (pos ? '<div class="maptele mono"><span>LAT ' + pos.lat.toFixed(5) + ' · LNG ' + pos.lng.toFixed(5) + '</span><span>GPS ±' + Math.round(pos.acc) + ' m</span></div>' : '') + '</div>' + areaBox() +
     '<div class="btnrow"><button class="btn sm" data-act="relok"' + (X.gps.st === 'wait' ? ' disabled' : '') + '>' + svg('refresh', 15) + (X.gps.st === 'err' ? 'Coba lagi' : 'Perbarui lokasi') + '</button></div></section>' +
-    '</div><div class="col">' + selfieCard() + breakCard() + buttons() + logCard() + '</div></div>';
+    '</div><div class="col">' + selfieCard() + breakCard() + kotakCoba() + buttons() + logCard() + '</div></div>';
   mountMap(); pasangMaskot();
   const cs = $('#camslot'); if (cs && X.cam.st === 'live' && !X.photo) cs.appendChild(camHost());
   const m = selfieMode();
@@ -217,6 +219,7 @@ async function doAbsen(k) {
     }
   }
   X.busy = null; gambar();
+  setTimeout(() => muatCoba().then(gambar), 1500);   // percobaan (berhasil/gagal) ikut tampil di kotak bukti
 }
 function hasil(k, r) {
   A.day = r.hariIni; X.over = false; A.lastLoad = Date.now();
