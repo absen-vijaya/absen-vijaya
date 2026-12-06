@@ -41,6 +41,9 @@ export async function buka(nama, ...arg) {
   return fitur[nama].tampil($('#layar'), ...arg);
 }
 
+// Pasang service worker (agar bisa dipasang seperti aplikasi). Gagal = aplikasi tetap jalan biasa.
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
 // Mulai
 (async () => {
   if (new URLSearchParams(location.search).has('pasang')) return buka('login', 'pasang');
