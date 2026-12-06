@@ -1,7 +1,7 @@
 // INTI · Pengaturan aplikasi. Satu-satunya tempat alamat server.
 // Publishable key memang untuk browser; keamanan dijaga fungsi di database (lihat database/01_inti.sql).
 export const CONFIG = {
-  VERSI: '1.1.1',
+  VERSI: '1.2.0',
   // Alamat penerima foto (Apps Script, Deploy > Web app). Proyek: Absen Vijaya Foto.
   FOTO_URL: 'https://script.google.com/macros/s/AKfycbwFHFvst86I9DKV0mGsbQeJS45ChhKn_-NJ9mCr0m8hY77YEoxBwIAMMpS1Vu4BEumU/exec',
   SUPABASE_URL: 'https://vkdtjcrrxgutqvprgwsm.supabase.co',
