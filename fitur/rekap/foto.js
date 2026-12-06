@@ -4,6 +4,7 @@
 import { S, call } from '../../js/inti.js';
 import { $$, esc, svg, A, ymdAdd } from '../../js/ui.js';
 import { R, tabs, fmtTgl, pgSk, skNav, SK_N, ambilFoto } from './bersama.js';
+import { merah, hbButuh } from '../../js/hb.js';
 
 const F = { data: null, tgl: '', err: '', src: {}, pend: {}, t: 0 };
 let el = null, lihat = null, obs = null;
@@ -47,8 +48,10 @@ function gambar() {
   const D = F.data;
   if (!D) { el.innerHTML = tabs() + (F.err ? `<div class="empty">${esc(F.err)}<br><button class="btn sm" data-ftretry="1" style="margin-top:10px">Coba lagi</button></div>` : skFoto()); return; }
   const sub = D.tgl === D.hariIni ? 'Hari ini' : (D.tgl === ymdAdd(D.hariIni, -1) ? 'Kemarin' : '');
+  hbButuh([D.tgl], gambar);
+  const mf = merah(D.tgl), hbF = mf ? (mf.j === 'CB' ? 'Cuti bersama' : mf.s) : '';
   const ring = D.baris.length ? (D.perlu ? D.perlu + ' dari ' + D.baris.length + ' perlu dicek' : 'Tidak ada yang perlu dicek') : '';
-  el.innerHTML = tabs() + `<div class="wk-nav"><button type="button" data-fn="-1" aria-label="Hari sebelumnya">${svg('chevl', 26)}</button><div><b>${esc(fmtTgl(D.tgl))}</b><small>${esc([sub, ring].filter(Boolean).join(' · '))}</small></div><button type="button" data-fn="1" aria-label="Hari berikutnya"${D.tgl >= D.hariIni ? ' disabled' : ''}>${svg('chev', 26)}</button></div>` +
+  el.innerHTML = tabs() + `<div class="wk-nav"><button type="button" data-fn="-1" aria-label="Hari sebelumnya">${svg('chevl', 26)}</button><div><b>${esc(fmtTgl(D.tgl))}</b><small>${esc([sub, hbF, ring].filter(Boolean).join(' · '))}</small></div><button type="button" data-fn="1" aria-label="Hari berikutnya"${D.tgl >= D.hariIni ? ' disabled' : ''}>${svg('chev', 26)}</button></div>` +
     '<p class="cap" style="margin:10px 2px">Tanda hanya petunjuk untuk dicek, bukan bukti kecurangan. Ketuk foto untuk memperbesar.</p>' +
     (D.baris.length ? '<div class="ftlist">' + D.baris.map(kartu).join('') + '</div>' : '<div class="empty">Belum ada yang absen masuk pada tanggal ini.</div>');
   pantau();

@@ -1,11 +1,12 @@
 // FITUR REKAP (admin) · tab HARI INI + pengatur tab. Tampilan sama dengan aplikasi lama (JS_Rekap + mskAdmin).
-// Tab lain di file sendiri: mingguan.js (+ excel.js), foto.js, bukti.js. Bintang menyusul (tahap Libur + Bintang).
+// Tab lain di file sendiri: mingguan.js (+ excel.js), foto.js, bukti.js. Tab BINTANG memakai tampilan menu Bintang (fitur/bintang/bintang.js).
 import { S, call } from '../../js/inti.js';
 import { $, esc, svg, A, nowMs, wib, dow, openSheet, closeSheet } from '../../js/ui.js';
 import { R, tabs, fmtTgl, pgSk, skBaris, skOrang, SK_N, ambilFoto, bangunkanFoto } from './bersama.js';
 import * as WK from './mingguan.js';
 import * as FT from './foto.js';
 import * as BK from './bukti.js';
+import { merah, wajibMasuk, hbKelas, hbInfo, hbButuh } from '../../js/hb.js';
 
 const ASET = 'https://absen-vijaya.github.io/aset/';
 let el = null, D = null, RK = 'semua', rkT = null;
@@ -22,6 +23,7 @@ export function tutup() { clearInterval(rkT); }
 export async function perbarui() {
   if (R.tab === 'minggu') { if (!(await WK.muat())) throw {}; }
   else if (R.tab === 'foto') { if (!(await FT.muat())) throw {}; }
+  else if (R.tab === 'bintang') { const m = await import('../bintang/bintang.js'); if (!(await m.muatUlang())) throw {}; }
   else if (R.tab === 'bukti') { if (!(await BK.muat())) throw {}; BK.jumlah(); }
   else if (R.tab === 'hari') { if (!(await muat())) throw {}; }
 }
@@ -31,7 +33,7 @@ function bukaTab() {
   if (R.tab === 'minggu') return WK.buka();
   if (R.tab === 'foto') return FT.buka();
   if (R.tab === 'bukti') return BK.buka();
-  if (R.tab === 'bintang') { el.innerHTML = tabs() + `<section class="card"><div class="note info">${svg('info', 18)}<span><b>Tab Bintang sedang dipindahkan ke aplikasi baru.</b> Sementara, pakai aplikasi lama untuk melihat Bintang.</span></div></section>`; return; }
+  if (R.tab === 'bintang') { el.innerHTML = tabs(); import('../bintang/bintang.js').then(m => { if (A.page === 'rekap' && R.tab === 'bintang') m.tampilDi(el, tabs); }, () => { el.innerHTML = tabs() + '<div class="empty">Bintang gagal dimuat. Periksa sinyal lalu tekan Perbarui.</div>'; }); return; }
   D ? gambar() : (el.innerHTML = tabs() + skHari());
   muat();
   rkT = setInterval(() => { if (A.page === 'rekap' && R.tab === 'hari' && S.tok && !document.hidden) muat(); }, 60000);
@@ -77,7 +79,9 @@ function gambar() {
   const tile = (t, v, sub, col, ex) => `<div class="tile2"><div class="t"><span>${t}</span><span class="beacon" style="color:${col}"></span></div><div class="v" style="color:${col}">${v}${ex}</div><div class="s" style="color:${col}">${sub}</div></div>`;
   const f = D.daftar.filter(x => RK === 'semua' || (RK === 'terlambat' && x.late) || (RK === 'istirahat' && x.state === 'istirahat') || (RK === 'belum' && x.state === 'belum') || (RK === 'libur' && x.state === 'libur'));
   const segera = '<span class="badge">Segera</span>';
-  el.innerHTML = tabs() + `<div class="row"><div><h1 style="margin:0;font:600 22px var(--font-d);display:flex;align-items:center;gap:8px">Monitoring Tim <span class="badge teal">LIVE</span></h1><div class="dim" style="font-size:14.5px;margin-top:2px">${esc(fmtTgl(D.tgl))} · diperbarui ${esc(wib(nowMs()).slice(0, 5))} WIB</div></div><span class="badge">${svg('users', 14)}${total} orang</span></div>` +
+  hbButuh([D.tgl], gambar);
+  const hbHariIni = (merah(D.tgl) || wajibMasuk(D.tgl)) ? '<div class="hbbanner ' + (merah(D.tgl) ? hbKelas(merah(D.tgl)) : 'hb-x') + '">' + hbInfo(D.tgl, 'Hari ini · ') + '</div>' : '';
+  el.innerHTML = tabs() + `<div class="row"><div><h1 style="margin:0;font:600 22px var(--font-d);display:flex;align-items:center;gap:8px">Monitoring Tim <span class="badge teal">LIVE</span></h1><div class="dim" style="font-size:14.5px;margin-top:2px">${esc(fmtTgl(D.tgl))} · diperbarui ${esc(wib(nowMs()).slice(0, 5))} WIB</div></div><span class="badge">${svg('users', 14)}${total} orang</span></div>` + hbHariIni +
     mskAdmin() + '<div class="tiles">' + tile('Tepat Waktu', hit.tepat, (total ? Math.round(hit.tepat / total * 100) : 0) + '% masuk tepat waktu', 'var(--ok)', ' <small>/ ' + total + '</small>') + tile('Terlambat', hit.terlambat, 'Setelah ' + esc(D.jamMasuk || '08:00') + ' WIB', 'var(--err)', ' <small>staff</small>') +
     tile('Sedang Istirahat', hit.istirahat, over ? over + ' melebihi batas ' + D.batas + ' menit' : 'Semua dalam batas', 'var(--secondary)', ' <small>staff</small>') + tile('Belum Absen', hit.belum, (hit.belum ? 'Belum ada catatan masuk' : 'Semua sudah absen') + (hit.libur ? ' · ' + hit.libur + ' libur' : ''), 'var(--fg-dim)', ' <small>staff</small>') + '</div>' +
     `<div class="grid2"><section class="card tg"><div class="head"><div class="ico">${svg('send', 20)}</div><div><b>Telegram ke admin</b> ${segera}<div class="dim" style="font-size:14px">Ringkasan harian dan peringatan istirahat akan dikirim lewat Telegram. Fitur ini belum aktif di aplikasi baru.</div></div></div>` +

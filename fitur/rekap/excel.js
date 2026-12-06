@@ -1,7 +1,8 @@
 // FITUR REKAP · Unduh Excel rekap mingguan (warna ikut). File .xlsx dibuat langsung di browser, tanpa alat dari internet.
-// Disalin apa adanya dari aplikasi lama (JS_Mingguan); hanya tanggal merah dibuang (menyusul di tahap Libur).
+// Disalin apa adanya dari aplikasi lama (JS_Mingguan).
 import { toast, dlg, pad, dow } from '../../js/ui.js';
 import { tp, BLNP, HARI3 } from './bersama.js';
+import { merah } from '../../js/hb.js';
 var CRCT=null;
 function crc32(b){
   if(!CRCT){CRCT=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0}}
@@ -80,9 +81,11 @@ function modelExcel(D,LBL){
   baris.push({h:20,sel:[{v:(LBL+'   (GAJIAN KAMIS '+tp(D.akhir).d+' '+BLNP[tp(D.akhir).m-1]+')').toUpperCase(),b:1,sz:12}]});
   baris.push({sel:[]});
   var kepala=function(v,merahIni){return {v:v,b:1,sz:11,warna:merahIni?'FF191C1E':'FFFFFFFF',isi:merahIni?'FFFCDDE1':'FF1F2A44',ha:'center',wrap:1,garis:{w:'thin',c:'FF000000'}}};
-  var adaMerah=false;
+  var adaMerah=D.hari.some(function(d){return !!merah(d)});
   var headSel=[kepala('NAMA')].concat(D.hari.map(function(d){
-    return kepala(HARI3[dow(d)].toUpperCase()+' '+pad(tp(d).d)+'/'+pad(tp(d).m),false);
+    var m=merah(d),v=HARI3[dow(d)].toUpperCase()+' '+pad(tp(d).d)+'/'+pad(tp(d).m);
+    if(m)v+='\n'+(m.j==='CB'?'CUTI BERSAMA':m.s.toUpperCase());
+    return kepala(v,!!m);
   })).concat(['MASUK','TERLAMBAT','LIBUR','TIDAK MASUK'].map(function(t){return kepala(t)}));
   baris.push({h:adaMerah?44:30,sel:headSel});
   D.baris.forEach(function(r){
@@ -105,7 +108,7 @@ function modelExcel(D,LBL){
   });
   baris.push({sel:[]});
   baris.push({sel:[{v:'KETERANGAN',b:1}]});
-  [['07:58','MASUK TEPAT WAKTU (jam masuk saja)',null,'FF000000',null],['TERLAMBAT','Masuk setelah jam masuk','FFF5C518','FF2B2100',null],['LIBUR','Libur terjadwal','FFC62828','FFFFFFFF',null],['TIDAK MASUK','Tidak ada catatan absen','FF3A3F4F','FFFFB4AB',MERAH],['KOREKSI','Diisi admin (bukan dari absen staff)',null,'FF1F5FBF',BIRU]].forEach(function(l){
+  [['07:58','MASUK TEPAT WAKTU (jam masuk saja)',null,'FF000000',null],['TERLAMBAT','Masuk setelah jam masuk','FFF5C518','FF2B2100',null],['LIBUR','Libur terjadwal','FFC62828','FFFFFFFF',null],['TIDAK MASUK','Tidak ada catatan absen','FF3A3F4F','FFFFB4AB',MERAH],['KOREKSI','Diisi admin (bukan dari absen staff)',null,'FF1F5FBF',BIRU],['TANGGAL MERAH','Libur nasional atau cuti bersama (kepala kolom berwarna merah muda)','FFFCDDE1','FF191C1E',null]].forEach(function(l){
     baris.push({sel:[{v:l[0],b:1,warna:l[3],isi:l[2]||undefined,ha:'center',garis:l[4]||undefined},{v:l[1]}]});
     gabung.push('B'+baris.length+':H'+baris.length);
   });
