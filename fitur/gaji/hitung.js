@@ -80,7 +80,7 @@ export function susun(D, admin) {
   D.item.forEach(x => (item[U(x.s)] ||= []).push({ id: x.id, jenis: x.j, nama: x.nm, nominal: x.n, catatan: x.c }));
   const kartu = staf.filter(st => !admin || st.aktif || abs[st.u] || item[st.u]).map(st => kartuStaff(st, K, ctx, abs[st.u] || {}, item[st.u] || [], libur));
   const d = { k: K, mulai: D.mulai, berjalan: D.berjalan, prev: ymdAdd(K, -7), next: K < D.berjalan ? ymdAdd(K, 7) : null,
-    arsip: false, dibayar: D.dibayar, status: D.dibayar ? 'Sudah dibayar' : 'Belum dibayar', kartu };
+    arsip: !!D.beku, dibayar: D.dibayar, status: D.dibayar ? 'Sudah dibayar' : 'Belum dibayar', kartu };
   if (!admin) return d;
   d.bulan = opsiBulan(D.berjalan, K);
   d.kb = kasbonList(staf, ctx, D.berjalan);
