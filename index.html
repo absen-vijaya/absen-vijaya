@@ -11,14 +11,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Absen Vijaya">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self' blob:; manifest-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://absen-vijaya.github.io https://tile.openstreetmap.org; media-src 'self' blob: https://absen-vijaya.github.io; connect-src 'self' https://vkdtjcrrxgutqvprgwsm.supabase.co https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://unpkg.com https://fastly.jsdelivr.net https://storage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self' blob:; manifest-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://absen-vijaya.github.io https://tile.openstreetmap.org; media-src 'self' blob: https://absen-vijaya.github.io; connect-src 'self' https://nominatim.openstreetmap.org https://vkdtjcrrxgutqvprgwsm.supabase.co https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net https://unpkg.com https://fastly.jsdelivr.net https://storage.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Absen Vijaya</title>
-<link rel="stylesheet" id="css-inti" href="css/inti.css?v=1.1.1">
+<link rel="preload" as="image" href="video/sapa_p.jpg" media="(orientation:portrait)">
+<link rel="preload" as="image" href="video/sapa_l.jpg" media="(orientation:landscape)">
+<link rel="stylesheet" id="css-inti" href="css/inti.css?v=1.6.4">
+<style id="css-awal">html,body{background:#efe7dc url(video/sapa_p.jpg) center/cover no-repeat fixed}@media (orientation:landscape){html,body{background-image:url(video/sapa_l.jpg)}}</style>
+
 </head>
 <body>
 <!-- Layar dimuat: diganti oleh fitur yang aktif (login / pasang / beranda) -->
-<main id="layar" aria-live="polite"><div class="muat"><span class="spin"></span>Membuka aplikasi…</div></main>
+<main id="layar" aria-live="polite"><div class="muat" style="align-self:end;text-shadow:0 1px 4px rgba(0,0,0,.6)"><span class="spin"></span>Membuka aplikasi…</div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/inti.js"></script>
 </body>
