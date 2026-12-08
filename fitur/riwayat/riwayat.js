@@ -1,5 +1,5 @@
 // FITUR RIWAYAT (admin & staf) · tampilan sama dengan aplikasi lama (JS_Riwayat). Staf hanya melihat datanya sendiri.
-// Tab Data Arsip & tombol arsip menyusul di tahap arsip (data lama di Google Sheet).
+// Bulan yang sudah diarsip (lebih dari 6 bulan) diambil dari Google Sheet lewat Apps Script foto (aksi 'arsip'), diberi tanda ARSIP.
 import { S, call, setSesi, buka as bukaInti } from '../../js/inti.js';
 import { CONFIG } from '../../js/config.js';
 import { $, esc, svg, A, nowMs, ymdWib, ymdAdd, openSheet, closeSheet } from '../../js/ui.js';
@@ -34,19 +34,33 @@ async function muat() {
   if (H.cache[key]) { H.data = H.cache[key]; H.loading = false; } else { H.data = null; H.loading = true; }
   gambar();
   try {
-    const d = await call('riwayat', { p: { dari: r.dari, sampai: r.sampai, filter: H.filter === 'semua' ? '' : H.filter, nama: H.who === 'semua' ? '' : H.who } });
+    const q = { dari: r.dari, sampai: r.sampai, filter: H.filter === 'semua' ? '' : H.filter, nama: H.who === 'semua' ? '' : H.who };
+    const d = await call('riwayat', { p: q });
+    if (d.arsipSampai && r.dari <= d.arsipSampai) await ambilArsip(d, { ...q, sampai: r.sampai < d.arsipSampai ? r.sampai : d.arsipSampai });
     if (my !== H.seq) return true;
     H.cache[key] = H.data = d; H.loading = false;
   } catch (e) { if (my !== H.seq) return false; H.loading = false; if (!H.data) H.err = e.pesan || 'Riwayat belum bisa dimuat.'; gambar(); return false; }
   gambar(); return true;
 }
 
+// Jembatan arsip: baris dari Google Sheet digabung dengan data Supabase. Gagal = data aktif tetap tampil + keterangan jelas.
+async function ambilArsip(d, q) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await (await fetch(CONFIG.FOTO_URL, { method: 'POST', signal: ctl.signal, body: JSON.stringify({ aksi: 'arsip', tok: S.tok, ...q }) })).json();
+    if (!r?.ok) throw r;
+    d.baris = d.baris.concat(r.data.baris).sort((a, b) => b.tgl.localeCompare(a.tgl) || String(a.n).localeCompare(String(b.n)));
+    d.total += r.data.total; d.terpotong = d.terpotong || r.data.terpotong; d.arsipN = r.data.total;
+  } catch (e) { d.arsipErr = (e && e.pesan) || 'Data arsip belum bisa diambil dari Google Sheet. Periksa sinyal lalu tekan Perbarui.'; }
+  finally { clearTimeout(tm); }
+}
 const lokIst = (jam, toko, jarak, area) => !jam ? '-' : (!toko && jarak == null && !area ? 'Tidak ada data lokasi' : esc(toko || '-') + (jarak != null ? ' · ' + jarak + ' m' : '') + (area ? ' · ' + esc(area) : ''));
 function kartu(r, a, batas) {
   const b = [r.late ? '<span class="badge err">Terlambat</span>' : `<span class="badge ok">${r.maaf ? 'Telat Dimaafkan' : 'Tepat Waktu'}</span>`];
   if (r.luar) b.push('<span class="badge warn">Di Luar Area</span>');
   if (r.auto) b.push('<span class="badge info">Pulang Otomatis</span>');
   if (r.kor) b.push('<span class="badge info">Koreksi Admin</span>');
+  if (r.arsip) b.push(`<span class="badge">${svg('archive', 13)}ARSIP</span>`);
   let istCls = '', istVal = '–', istSub = 'Tidak istirahat';
   if (r.istMenit != null) { istVal = r.istMenit + ' menit'; istCls = r.istStatus === 'Normal' ? '' : 'bad'; istSub = r.istStatus === 'Normal' ? 'Normal' : 'Lewat ' + Math.max(1, r.istMenit - batas) + ' menit'; }
   else if (r.ist && r.istStatus === 'Lupa Selesai') { istVal = 'Lupa Selesai'; istCls = 'wr'; istSub = r.auto ? 'Ditutup otomatis' : 'Tidak diselesaikan'; }
@@ -81,6 +95,8 @@ function gambar() {
     h += '<span class="sr">Memuat…</span><div class="cards skel" aria-hidden="true">' + [1, 2, 3, 4].map(i => kartu(Object.assign({ id: 'sk' + i }, c), a, batas)).join('') + '</div>'; }
   else if (H.err) h += `<div class="empty">${esc(H.err)}<br><button class="btn sm" data-retry="1" style="margin-top:10px">Coba lagi</button></div>`;
   else h += shown.length ? '<div class="cards">' + shown.map(x => kartu(x, a, batas)).join('') + '</div>' : '<div class="empty">Tidak ada catatan untuk filter ini.</div>';
+  if (d?.arsipErr) h += `<div class="note err">${svg('warn', 18)}<span>${esc(d.arsipErr)} Data yang tampil hanya 6 bulan terakhir.</span></div>`;
+  else if (d?.arsipN) h += `<p class="cap">${d.arsipN} catatan bertanda ARSIP diambil dari Google Sheet (data lebih dari 6 bulan).</p>`;
   if (d && d.terpotong) h += `<p class="cap">Hanya ${list.length} catatan terbaru yang ditampilkan. Persempit rentang tanggal untuk melihat sisanya.</p>`;
   if (list.length > shown.length) h += `<button class="btn" data-more="1">Tampilkan lebih banyak (${list.length - shown.length})</button>`;
   el.innerHTML = h;
