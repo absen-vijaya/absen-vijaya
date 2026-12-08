@@ -6,7 +6,7 @@ import { $, $$, esc, svg, I, LOGO, A, nowMs, wib, toast, dlg, closeDlg, sibuk, o
 const PAGES = { bintang: { t: 'Bintang Kehadiran', ic: 'star', l: 'Bintang' }, absen: { t: 'Beranda Absen', ic: 'pin', l: 'Absen' }, riwayat: { t: 'Riwayat Presensi', ic: 'history', l: 'Riwayat' },
   rekap: { t: 'Rekap Admin', ic: 'users', l: 'Rekap' }, pengaturan: { t: 'Pengaturan Sistem', ic: 'sliders', l: 'Pengaturan' }, libur: { t: 'Jadwal Libur', ic: 'cal', l: 'Jadwal Libur' },
   gaji: { t: 'Penggajian', ic: 'sheet', l: 'Gaji' }, gajisaya: { t: 'Gaji Saya', ic: 'user', l: 'Gaji Saya' } };
-const JALUR = { absen: '../absen/absen.js', rekap: '../rekap/rekap.js', riwayat: '../riwayat/riwayat.js', libur: '../libur/libur.js', bintang: '../bintang/bintang.js', gaji: '../gaji/gaji.js', gajisaya: '../gaji/gajisaya.js' };   // menu yang sudah pindah ke versi baru
+const JALUR = { absen: '../absen/absen.js', rekap: '../rekap/rekap.js', riwayat: '../riwayat/riwayat.js', libur: '../libur/libur.js', bintang: '../bintang/bintang.js', gaji: '../gaji/gaji.js', gajisaya: '../gaji/gajisaya.js', pengaturan: '../pengaturan/pengaturan.js' };   // menu yang sudah pindah ke versi baru
 const mod = {};
 let jam = null, obs = null;
 
