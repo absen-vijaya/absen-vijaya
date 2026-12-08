@@ -1071,3 +1071,6 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .skel .mskv,.skel .mapbox{background:var(--s-high)!important;animation:gskp 1.2s ease-in-out infinite}
 .skel :is(.btr-box,.btpg,.bth2 img,.bt-pic){background:var(--s-high)!important;border-radius:14px;animation:gskp 1.2s ease-in-out infinite}
 .skel :is(.btr-box,.btpg) *{visibility:hidden}
+
+/* 1.6.3: layar lebar (>=1024px): baris kepala tidak ikut melar saat isi menu pendek, jadi isi selalu mulai di atas (aturan skelcss aplikasi lama) */
+@media (min-width:1024px){#app{grid-template-rows:auto 1fr;align-content:start}}
