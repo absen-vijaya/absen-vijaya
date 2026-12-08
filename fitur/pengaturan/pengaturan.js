@@ -101,7 +101,7 @@ async function petaToko(i) {
     const awal = P.d.toko.find(t => t.set), c = s.set ? [s.lat, s.lng] : (awal ? [awal.lat, awal.lng] : PUSAT);
     const map = L.map(el, { zoomControl: true, attributionControl: true, tap: false }).setView(c, s.set ? 17 : 13);
     map.attributionControl.setPrefix(false);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap', referrerPolicy: 'strict-origin-when-cross-origin' }).addTo(map);
     const o = STM[i] = { map, L, marker: null, circle: null };
     P.d.toko.forEach((t, k) => { if (k !== i && t.set) L.circle([t.lat, t.lng], { radius: t.r, color: '#0f766e', weight: 1, opacity: .45, fillOpacity: .05, interactive: false }).addTo(map); });
     if (s.set) pasangPin(i);
