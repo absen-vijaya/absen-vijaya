@@ -1,4 +1,5 @@
 // FITUR RIWAYAT (admin & staf) · tampilan sama dengan aplikasi lama (JS_Riwayat). Staf hanya melihat datanya sendiri.
+// Foto lebih dari 3 bulan = versi kecil (penerima foto memberi tanda '#kecil'), diberi keterangan.
 // Bulan yang sudah diarsip (lebih dari 6 bulan) diambil dari Google Sheet lewat Apps Script foto (aksi 'arsip'), diberi tanda ARSIP.
 import { S, call, setSesi, buka as bukaInti } from '../../js/inti.js';
 import { CONFIG } from '../../js/config.js';
@@ -130,5 +131,6 @@ async function lihatFoto(id, j) {
   if (r?.kode === 'SESI' && S.tok) { closeSheet(); setSesi(null, null); return bukaInti('login'); }
   if ($('#sheetwrap').hidden) return;
   const src = r?.ok && r.data[id + ':' + j], box = $('#sheet .empty');
-  if (box) { if (src && src !== 'x') box.outerHTML = `<img class="fotoview" alt="Selfie tersimpan" src="${src}">`; else box.textContent = r?.pesan || 'Foto tidak bisa dimuat.'; }
+  const kecil = r?.ok && r.data[id + ':' + j + '#kecil'] ? '<p class="cap" style="margin:8px 0 0">Foto asli sudah dihapus (lebih dari 3 bulan), ini versi kecil.</p>' : '';
+  if (box) { if (src && src !== 'x') box.outerHTML = `<img class="fotoview" alt="Selfie tersimpan" src="${src}">${kecil}`; else box.textContent = r?.pesan || 'Foto tidak bisa dimuat.'; }
 }
