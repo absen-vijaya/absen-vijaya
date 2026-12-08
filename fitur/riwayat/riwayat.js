@@ -65,12 +65,6 @@ function kartu(r, a, batas) {
       `<div><dt>Status istirahat</dt><dd>${esc(r.istStatus || '-')}${r.istMenit != null && r.istStatus !== 'Normal' ? ' · lewat ' + Math.max(1, r.istMenit - batas) + ' menit' : ''}</dd></div>` +
       `<div><dt>Akurasi GPS</dt><dd>${r.acc != null ? '±' + r.acc + ' m' : '-'}</dd></div><div><dt>Lokasi mulai istirahat</dt><dd>${lokIst(r.ist, r.tokoIst, r.jarakIst, r.areaIst)}</dd></div><div><dt>Lokasi selesai istirahat</dt><dd>${lokIst(r.selesai, r.tokoSel, r.jarakSel, r.areaSel)}</dd></div></dl>` : '') + '</article>';
 }
-const pgSk = (w, h, r) => `<span class="gsk" style="width:${w};height:${h}px${r ? ';border-radius:' + r + 'px' : ''}"></span>`;
-function skRiwayat(a) {
-  const rec = `<article class="rec" aria-hidden="true"><div class="rec-h"><div style="flex:1;display:flex;flex-direction:column;gap:6px">${pgSk('45%', 16)}${a ? pgSk('35%', 14) : ''}</div>${pgSk('90px', 22, 6)}</div>` +
-    `<div class="times">${pgSk('48px', 48, 9)}${[1, 2, 3].map(() => `<div style="display:flex;flex-direction:column;align-items:center;gap:5px">${pgSk('60%', 12)}${pgSk('70%', 16)}${pgSk('55%', 11)}</div>`).join('')}</div><div class="rec-f">${pgSk('55%', 14)}${pgSk('60px', 14)}</div></article>`;
-  return '<span class="sr">Memuat…</span><div class="cards">' + rec + rec + rec + rec + '</div>';
-}
 function gambar() {
   if (A.page !== 'riwayat' || !el) return;
   hbButuh([rentang().dari, rentang().sampai], gambar);
@@ -83,7 +77,8 @@ function gambar() {
     '<div class="chips">' + [['semua', 'Semua'], ['terlambat', 'Terlambat'], ['luar', 'Di Luar Area'], ['auto', 'Pulang Otomatis']].map(c => `<button class="chip" data-filt="${c[0]}" aria-pressed="${H.filter === c[0]}">${c[1]}</button>`).join('') + '</div></div></div>';
   if (d?.staf) H.staf = d.staf;
   h += `<div class="row"><h2 style="margin:0;font:600 18px var(--font-d)">Daftar Kehadiran</h2><span class="dim" style="font-size:14.5px">${d ? d.total + ' catatan' : ''}</span></div>`;
-  if (H.loading) h += skRiwayat(a);
+  if (H.loading) { const c = { n: 'Memuat nama', u: '-', kor: false, tgl: t, auto: false, late: false, luar: false, masuk: '08:00', pulang: '20:00', lateMin: 0, fotoMasuk: false, fotoPulang: false };
+    h += '<span class="sr">Memuat…</span><div class="cards skel" aria-hidden="true">' + [1, 2, 3, 4].map(i => kartu(Object.assign({ id: 'sk' + i }, c), a, batas)).join('') + '</div>'; }
   else if (H.err) h += `<div class="empty">${esc(H.err)}<br><button class="btn sm" data-retry="1" style="margin-top:10px">Coba lagi</button></div>`;
   else h += shown.length ? '<div class="cards">' + shown.map(x => kartu(x, a, batas)).join('') + '</div>' : '<div class="empty">Tidak ada catatan untuk filter ini.</div>';
   if (d && d.terpotong) h += `<p class="cap">Hanya ${list.length} catatan terbaru yang ditampilkan. Persempit rentang tanggal untuk melihat sisanya.</p>`;
