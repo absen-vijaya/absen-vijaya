@@ -2,15 +2,23 @@
 // status jadwal otomatis, isi database, riwayat arsip. Tes Telegram lewat penerima foto (Apps Script, aksi 'tgtes').
 import { S, setSesi, buka } from '../../js/inti.js';
 import { CONFIG } from '../../js/config.js';
-import { esc, svg, I, toast, sibuk } from '../../js/ui.js';
-import { P } from './pengaturan.js';
+import { esc, svg, I, toast, sibuk, dlg } from '../../js/ui.js';
+import { P, ambil, gambarUlang } from './pengaturan.js';
 
 const NAMA = { TELEGRAM: 'Pesan Telegram', SALINAN_SHEET: 'Salinan Google Sheet', ARSIP: 'Arsip', JADWAL: 'Jadwal otomatis', TANGGAL_MERAH: 'Tanggal merah', PINDAH_DATA: 'Pindah data' };
 // Semua kegagalan proses otomatis (7 hari terakhir) tampil di sini, tidak ada yang gagal diam-diam.
 function masalahKartu(d) {
-  const t = d.tunda && !d.tunda.siap ? `<div class="note err">${svg('warn', 18)}<span><b>Arsip ${esc(d.tunda.bulan)} tertunda.</b> Penyebab: ${esc(d.tunda.sebab)}. Cara memperbaiki: buka menu Gaji, pilih periode itu, tekan "Tandai sudah dibayar".</span></div>` : '';
+  const t = d.tunda && d.tunda.siap === false ? `<div class="note err">${svg('warn', 18)}<span><b>Arsip ${esc(d.tunda.bulan)} tertunda.</b> Penyebab: ${esc(d.tunda.sebab)}. Cara memperbaiki: buka menu Gaji, pilih periode itu, tekan "Tandai sudah dibayar".</span></div>` : '';
   const m = (d.masalah || []).map(a => `<div class="note err">${svg('warn', 18)}<span><b>${esc(NAMA[a.aksi] || a.aksi)} gagal</b> · ${esc(a.waktu)} WIB<br>${esc(a.ket || '')}</span></div>`).join('');
   return `<div><span class="eyebrow">Masalah sistem (7 hari terakhir)</span>${t || m ? '<div class="stack" style="gap:6px;margin-top:8px">' + t + m + '</div>' : `<div class="note info" style="margin-top:8px">${svg('checkc', 18)}<span>Tidak ada masalah. Semua proses otomatis berjalan normal.</span></div>`}</div>`;
+}
+// Tombol arsip manual: hanya menyala bila syarat terpenuhi (lewat 6 bulan + gaji bulan itu sudah dibayar).
+const nb = b => { const p = String(b).split('-'); return ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][+p[1] - 1] + ' ' + p[0]; };
+function tombolArsip(d) {
+  const c = d.tunda;
+  const ket = !c ? 'Belum ada bulan yang perlu diarsip. Supabase menyimpan 6 bulan terakhir; tombol menyala saat ada bulan yang sudah lewat 6 bulan.'
+    : c.siap ? `${nb(c.bulan)} sudah memenuhi syarat. Arsip otomatis menjalankannya jam 21.00, atau tekan tombol ini untuk sekarang.` : `${nb(c.bulan)} belum bisa diarsip: ${c.sebab}.`;
+  return `<div><button class="btn sm${c?.siap ? ' primary' : ''}" data-arsipkan="${c?.siap ? esc(c.bulan) : ''}"${c?.siap ? '' : ' disabled'}>${svg('archive', 15)}${c?.siap ? 'Arsipkan ' + esc(nb(c.bulan)) + ' sekarang' : 'Arsipkan sekarang'}</button><p class="cap" style="margin:6px 0 0">${esc(ket)}</p></div>`;
 }
 export function jadwalKartu(d, fld) {
   const st = d.set, menit = d.jadwal ? Math.round((Date.now() - new Date(d.jadwal.replace(' ', 'T') + ':00+07:00')) / 60000) : null;
@@ -29,14 +37,30 @@ export function jadwalKartu(d, fld) {
     `<div><span class="eyebrow">Laporan salinan harian</span>${d.salinan?.length ? '<div class="stack" style="gap:6px;margin-top:8px">' + d.salinan.map(a =>
       `<div class="note ${a.ok ? 'info' : 'err'}">${svg(a.ok ? 'checkc' : 'warn', 18)}<span><b>${a.ok ? 'Berhasil' : 'Gagal'}</b> · ${esc(a.waktu)} WIB<br>${esc(a.ket)}</span></div>`).join('') + '</div>'
       : `<p class="cap" style="margin:6px 0 0">${st.sheetId ? 'Belum ada salinan. Salinan pertama dibuat otomatis jam 21.00.' : 'Isi ID Google Sheet salinan di atas supaya salinan harian jalan.'}</p>`}</div>` +
+    tombolArsip(d) +
     `<div><span class="eyebrow">Riwayat arsip</span>${d.arsip?.length ? '<div class="stack" style="gap:6px;margin-top:8px">' + d.arsip.map(a =>
       `<div class="note ${a.ok ? 'info' : 'err'}">${svg(a.ok ? 'archive' : 'warn', 18)}<span><b>${esc(a.bulan)}</b> · ${esc(a.waktu)} WIB<br>${esc(a.ket)}</span></div>`).join('') + '</div>'
       : '<p class="cap" style="margin:6px 0 0">Belum ada arsip. Supabase menyimpan 6 bulan terakhir. Tiap malam jam 21.00, bulan tertua yang sudah lewat 6 bulan dipindah ke Google Sheet, asal semua periode gajinya sudah ditandai sudah dibayar. Hasilnya dikirim ke Telegram. Riwayat bulan itu tetap bisa dibuka (bertanda ARSIP).</p>'}</div></section>`;
 }
 
 export function klikJadwal(t) {
-  if (!t.dataset.tgtest) return false;
-  tes(t); return true;
+  if (t.dataset.tgtest) { tes(t); return true; }
+  if (t.dataset.arsipkan) { arsipkan(t); return true; }
+  return false;
+}
+function arsipkan(b) {
+  const bln = nb(b.dataset.arsipkan);
+  dlg({ kind: 'ask', title: 'Arsipkan ' + bln + ' sekarang?', text: 'Data bulan itu disalin ke Google Sheet, dicocokkan jumlahnya, lalu dihapus dari aplikasi. Kartu gaji dan peringkat Bintang dibekukan. Riwayat tetap bisa dibuka (bertanda ARSIP). Bila jumlah tidak cocok, tidak ada yang dihapus.',
+    btns: [{ t: 'Batal' }, { t: 'Ya, arsipkan', primary: true, fn: async () => {
+      const balik = sibuk(b, 'Mengarsipkan… (bisa 1–2 menit)'), ctl = new AbortController(), w = setTimeout(() => ctl.abort(), 300000);
+      try {
+        const r = await (await fetch(CONFIG.FOTO_URL, { method: 'POST', signal: ctl.signal, body: JSON.stringify({ aksi: 'arsipkan', tok: S.tok }) })).json();
+        if (r?.ok) { dlg({ kind: 'ok', title: 'Arsip ' + nb(r.data.bulan) + ' selesai', text: r.data.ket, btns: [{ t: 'Tutup', primary: true }] }); await ambil(); gambarUlang(); }
+        else if (r?.kode === 'SESI') { setSesi(null, null); buka('login'); }
+        else { dlg({ kind: 'err', title: 'Arsip belum jalan', text: (r?.pesan || 'Coba lagi.'), btns: [{ t: 'Tutup', primary: true }] }); balik(); }
+      } catch (e) { dlg({ kind: 'err', title: 'Belum ada jawaban dari server', text: 'Proses mungkin masih berjalan. Tunggu 2 menit lalu tekan Perbarui dan lihat Riwayat arsip di bawah. Jangan tekan tombol arsip lagi sebelum itu.', btns: [{ t: 'Tutup', primary: true }] }); balik(); }
+      finally { clearTimeout(w); }
+    } }] });
 }
 async function tes(b) {
   const chat = String(P.d.set.chatId || '').trim();
