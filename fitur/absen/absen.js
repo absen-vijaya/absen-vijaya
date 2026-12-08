@@ -15,12 +15,21 @@ let el = null, nav = {};
 const stepIdx = () => ({ belum: 0, kerja: 1, istirahat: 2, pulang: 3 }[A.day.state] || 0);
 const hariKerja = () => !A.set.hari || A.set.hari[(new Date(A.tgl + 'T00:00:00Z').getUTCDay() + 6) % 7] !== 0;
 
+/* ---------- kerangka loading: bentuk sama dengan beranda asli (kelas & teks contoh), jadi saat data datang tidak bergeser ---------- */
+const PROMO_SK = '<div class="skel" aria-hidden="true"><button type="button" class="bt-promo"><span class="bt-pic">' + svg('star', 24) + '</span><span class="bt-pt"><b>Bintang Kehadiran</b><small>Juara bulan ini: memuat</small><small>Memuat bintang bulan ini</small></span><span class="bt-pgo">' + svg('chev', 22) + '</span></button></div>';
+const skBeranda = () => '<span class="sr">Memuat…</span><div id="btPromo">' + PROMO_SK + '</div><div class="cols skel" aria-hidden="true"><div class="col">' +
+  '<section class="card"><div class="hello"><div><div class="live"><span class="beacon"></span>WIB · Server aktif</div><h1>Memuat nama</h1><p>Staff · memuat tanggal hari ini</p></div><div style="text-align:right"><span class="pill">Memuat</span><div class="dim" style="font-size:13px;margin-top:6px">Masuk 08:00 · toleransi 0 menit</div></div></div>' +
+  '<div class="steps">' + STEP.map(s => '<span>' + s + '</span>').join('') + '</div><div class="btnrow" style="margin-top:12px"><button class="btn sm">' + svg('key', 15) + 'Ganti kode saya</button></div></section>' +
+  '<section class="card msk c1"><span class="mskv"></span><div class="mb">Memuat sapaan hari ini untuk kamu.</div></section>' +
+  '<section class="card"><div class="row"><h2>' + I('target', 18) + 'Posisi Anda</h2><span class="badge">Menunggu lokasi</span></div><div class="mapbox" style="height:180px"></div></section>' +
+  '</div><div class="col"><section class="acts"><button class="hero in">' + svg('login', 26) + '<span>ABSEN MASUK</span></button></section></div></div>';
+
 /* ---------- bagian yang dipanggil kerangka aplikasi ---------- */
 export async function buka(e, n) {
   el = e; nav = n; X.gambar = gambar;
   if (!$('#selfieFile')) document.body.insertAdjacentHTML('beforeend', '<input type="file" id="selfieFile" accept="image/*" capture="user" hidden>');
   pasangFile();
-  if (!A.tgl) { el.innerHTML = `<section class="card"><div class="note info"><span class="spin"></span><span>Memuat beranda…</span></div></section>`; try { await muat(); } catch (x) { return gagalMuat(x); } }
+  if (!A.tgl) { el.innerHTML = skBeranda(); try { await muat(); } catch (x) { return gagalMuat(x); } }
   else if (Date.now() - A.lastLoad > 15000) muat().then(gambar, () => {});
   gambar();
   if (X.gps.st !== 'wait' && (!X.pos || Date.now() - X.pos.ts > 60000)) refreshPos();
@@ -159,7 +168,7 @@ function gambar() {
   if (!hariKerja()) banner = '<section class="card"><div class="note info">' + svg('info', 18) + '<span>Hari ini bukan hari kerja, jadi absen tidak dibuka.</span></div></section>';
   else if (A.libur && d.state === 'belum') banner = '<section class="card"><div class="note info">' + svg('cal', 18) + '<span><b>Hari ini Anda libur.</b> Tombol absen ditutup. Jika ini keliru, hubungi admin lalu tekan Perbarui.</span></div></section>';
   else if (A.tutup && d.state === 'belum') banner = '<section class="card"><div class="note err">' + svg('warn', 18) + '<span>Waktu absen hari ini sudah ditutup (lewat ' + esc(A.set.auto) + ').</span></div></section>';
-  el.innerHTML = '<div id="btPromo" hidden></div><div class="cols"><div class="col">' +
+  el.innerHTML = '<div id="btPromo">' + (X.promoHtml || PROMO_SK) + '</div><div class="cols"><div class="col">' +
     '<section class="card"><div class="hello"><div><div class="live"><span class="beacon"></span>WIB · Server aktif</div><h1>' + esc(S.user?.nama) + '</h1><p>Staff · ' + esc(fD.format(new Date(nowMs()))) + '</p>' + (merah(A.tgl) ? '<div class="hbhello">' + hbChip(A.tgl) + '</div>' : '') + '</div><div style="text-align:right">' + statePill() + '<div class="dim" style="font-size:13px;margin-top:6px">Masuk ' + esc(A.set.jamMasuk) + ' · toleransi ' + A.set.tol + ' menit</div></div></div>' +
     '<div class="steps" role="list" aria-label="Tahap hari ini">' + STEP.map((s, i) => '<span role="listitem" class="' + (i < stepIdx() ? 'done' : (i === stepIdx() ? 'now' : '')) + '">' + s + '</span>').join('') + '</div><div class="btnrow" style="margin-top:12px"><button class="btn sm" data-act="gk">' + svg('key', 15) + 'Ganti kode saya</button></div></section>' +
     banner + mskStaff() + wajibCard() +
@@ -168,7 +177,9 @@ function gambar() {
     '<div class="btnrow"><button class="btn sm" data-act="relok"' + (X.gps.st === 'wait' ? ' disabled' : '') + '>' + svg('refresh', 15) + (X.gps.st === 'err' ? 'Coba lagi' : 'Perbarui lokasi') + '</button></div></section>' +
     '</div><div class="col">' + selfieCard() + breakCard() + kotakCoba() + buttons() + logCard() + '</div></div>';
   mountMap(); pasangMaskot();
-  import('../bintang/bintang.js').then(m => m.promo($('#btPromo'), nav.go), () => {});   // kartu Bintang (sama dengan aplikasi lama)
+  // kartu Bintang: tempatnya sudah disiapkan (bayangan / isi terakhir), jadi isi di bawahnya tidak terdorong saat kartu datang
+  const bp = $('#btPromo'); import('../bintang/bintang.js').then(m => m.promo(bp, nav.go)).catch(() => {}).finally(() => {
+    if (!bp.isConnected) return; if (bp.querySelector('.bt-promo:not(.skel *)')) X.promoHtml = bp.innerHTML; else if (!X.promoHtml) bp.hidden = true; });
   const cs = $('#camslot'); if (cs && X.cam.st === 'live' && !X.photo) cs.appendChild(camHost());
   const m = selfieMode();
   if (m && !X.photo && X.cam.st === 'idle') startCam();
