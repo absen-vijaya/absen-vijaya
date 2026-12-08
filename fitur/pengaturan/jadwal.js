@@ -5,6 +5,13 @@ import { CONFIG } from '../../js/config.js';
 import { esc, svg, I, toast, sibuk } from '../../js/ui.js';
 import { P } from './pengaturan.js';
 
+const NAMA = { TELEGRAM: 'Pesan Telegram', SALINAN_SHEET: 'Salinan Google Sheet', ARSIP: 'Arsip', JADWAL: 'Jadwal otomatis', TANGGAL_MERAH: 'Tanggal merah', PINDAH_DATA: 'Pindah data' };
+// Semua kegagalan proses otomatis (7 hari terakhir) tampil di sini, tidak ada yang gagal diam-diam.
+function masalahKartu(d) {
+  const t = d.tunda && !d.tunda.siap ? `<div class="note err">${svg('warn', 18)}<span><b>Arsip ${esc(d.tunda.bulan)} tertunda.</b> Penyebab: ${esc(d.tunda.sebab)}. Cara memperbaiki: buka menu Gaji, pilih periode itu, tekan "Tandai sudah dibayar".</span></div>` : '';
+  const m = (d.masalah || []).map(a => `<div class="note err">${svg('warn', 18)}<span><b>${esc(NAMA[a.aksi] || a.aksi)} gagal</b> · ${esc(a.waktu)} WIB<br>${esc(a.ket || '')}</span></div>`).join('');
+  return `<div><span class="eyebrow">Masalah sistem (7 hari terakhir)</span>${t || m ? '<div class="stack" style="gap:6px;margin-top:8px">' + t + m + '</div>' : `<div class="note info" style="margin-top:8px">${svg('checkc', 18)}<span>Tidak ada masalah. Semua proses otomatis berjalan normal.</span></div>`}</div>`;
+}
 export function jadwalKartu(d, fld) {
   const st = d.set, menit = d.jadwal ? Math.round((Date.now() - new Date(d.jadwal.replace(' ', 'T') + ':00+07:00')) / 60000) : null;
   const jalan = menit != null && menit <= 5, isi = d.isi || { mb: 0, persen: 0 };
@@ -18,6 +25,10 @@ export function jadwalKartu(d, fld) {
     `<div><button class="btn sm" data-tgtest="1">${svg('send', 15)}Kirim pesan tes Telegram</button><p class="cap" style="margin:6px 0 0">Memakai Chat ID di atas, tidak perlu disimpan dulu. Pesan tes akan masuk ke Telegram Anda.</p></div>` +
     `<div class="fld"><label for="sSheet">ID Google Sheet salinan</label><input id="sSheet" type="text" value="${esc(st.sheetId)}" data-set="sheetId" style="font-size:16px"><small>Salinan semua data dibuat tiap jam 21.00 (satu tab per bulan). Token bot disimpan di server, tidak tampil di sini.</small></div>` +
     `<div><div class="row" style="margin-bottom:6px"><span class="eyebrow">Isi database</span><b>${esc(isi.mb)} MB · ${esc(isi.persen)}%</b></div><div style="height:8px;border-radius:99px;background:var(--s-highest);overflow:hidden"><div style="height:100%;width:${Math.min(100, +isi.persen || 0)}%;background:${isi.persen >= 70 ? 'var(--err)' : 'var(--primary)'}"></div></div><p class="cap" style="margin:6px 0 0">Batas gratis 500 MB. Foto selfie disimpan di Google Drive, bukan di sini.</p></div>` +
+    masalahKartu(d) +
+    `<div><span class="eyebrow">Laporan salinan harian</span>${d.salinan?.length ? '<div class="stack" style="gap:6px;margin-top:8px">' + d.salinan.map(a =>
+      `<div class="note ${a.ok ? 'info' : 'err'}">${svg(a.ok ? 'checkc' : 'warn', 18)}<span><b>${a.ok ? 'Berhasil' : 'Gagal'}</b> · ${esc(a.waktu)} WIB<br>${esc(a.ket)}</span></div>`).join('') + '</div>'
+      : `<p class="cap" style="margin:6px 0 0">${st.sheetId ? 'Belum ada salinan. Salinan pertama dibuat otomatis jam 21.00.' : 'Isi ID Google Sheet salinan di atas supaya salinan harian jalan.'}</p>`}</div>` +
     `<div><span class="eyebrow">Riwayat arsip</span>${d.arsip?.length ? '<div class="stack" style="gap:6px;margin-top:8px">' + d.arsip.map(a =>
       `<div class="note ${a.ok ? 'info' : 'err'}">${svg(a.ok ? 'archive' : 'warn', 18)}<span><b>${esc(a.bulan)}</b> · ${esc(a.waktu)} WIB<br>${esc(a.ket)}</span></div>`).join('') + '</div>'
       : '<p class="cap" style="margin:6px 0 0">Belum ada arsip. Supabase menyimpan 6 bulan terakhir. Tiap malam jam 21.00, bulan tertua yang sudah lewat 6 bulan dipindah ke Google Sheet, asal semua periode gajinya sudah ditandai sudah dibayar. Hasilnya dikirim ke Telegram. Riwayat bulan itu tetap bisa dibuka (bertanda ARSIP).</p>'}</div></section>`;
