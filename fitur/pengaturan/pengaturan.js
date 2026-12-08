@@ -1,6 +1,7 @@
 // FITUR PENGATURAN (admin) · disalin dari JS_Pengaturan aplikasi lama. Server: pengaturan_muat, pengaturan_simpan (10_pengaturan.sql).
 // Toko + peta + cari lokasi di sini; kelola staf di staf.js; Telegram/Sheet/arsip di jadwal.js.
 import { S, call } from '../../js/inti.js';
+import { CONFIG } from '../../js/config.js';
 import { $, esc, svg, I, toast, dlg, sibuk, bayangan } from '../../js/ui.js';
 import { staffKartu, klikStaf } from './staf.js';
 import { jadwalKartu, klikJadwal } from './jadwal.js';
@@ -8,7 +9,7 @@ import { jadwalKartu, klikJadwal } from './jadwal.js';
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'], PUSAT = [-6.2088, 106.8456];
 const PIN = '<svg class="pin" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 1C8.7 1 2 7.6 2 15.8 2 27 17 43 17 43s15-16 15-27.2C32 7.6 25.3 1 17 1z" fill="#0f766e" stroke="#0a4f4a" stroke-width="1.5"/><circle cx="17" cy="16" r="6" fill="#fff"/></svg>';
 export const P = { d: null };                 // data halaman (dipakai staf.js & jadwal.js)
-let EL = null, Q = { i: null, t: '', res: null, busy: false, err: '' }, STM = {}, Lp = null;
+let EL = null, tQ = 0, Q = { i: null, t: '', res: null, busy: false, err: '' }, STM = {}, Lp = null;
 const lat5 = v => v == null ? '-' : Number(v).toFixed(5), pad = n => (n < 10 ? '0' : '') + n;
 
 export function buka(el, alat) {
@@ -44,7 +45,8 @@ function contoh() {
     arsip: [], isi: { mb: 0, persen: 0 }, jadwal: '', tgSiap: true, contoh: true };
 }
 
-function qres(i) {
+function qres(i) { return `<div id="qr${i}">${qisi(i)}</div>`; }
+function qisi(i) {
   if (Q.i !== i) return '';
   if (Q.busy) return '<div class="qres"><p class="none"><span class="spin" style="width:13px;height:13px;border-width:2px"></span> Mencari lokasi…</p></div>';
   if (Q.err) return `<div class="qres"><p class="none">${esc(Q.err)}</p></div>`;
@@ -127,20 +129,32 @@ function gambarToko(i) {
   el.outerHTML = tokoKartu(P.d.toko[i], i); petaToko(i);
 }
 const koordinat = t => { const m = String(t).match(/(-?\d{1,3}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/); if (!m) return null; const a = +m[1], b = +m[2]; return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { lat: a, lng: b } : null; };
-async function cari(i) {
-  const t = ($('#q' + i)?.value || '').trim(); Q = { i, t, res: null, busy: false, err: '' };
-  if (t.length < 3) { gambarToko(i); return toast('Pencarian terlalu pendek\nKetik minimal 3 huruf nama jalan, tempat, atau kota.', 'err'); }
-  const k = koordinat(t); if (k) { Q.res = [{ n: 'Koordinat ' + k.lat.toFixed(5) + ', ' + k.lng.toFixed(5), ...k }]; return gambarToko(i); }
-  Q.busy = true; gambarToko(i);
-  try {   // pencarian alamat gratis OpenStreetMap (pengganti Google Maps di aplikasi lama)
+// Hanya kotak hasil yang digambar ulang (isian tetap fokus, bisa terus mengetik). Pilihan muncul sendiri saat mengetik.
+const tampilQ = i => { const el = $('#qr' + i); if (el) el.innerHTML = qisi(i); const b = EL.querySelector(`[data-qgo="${i}"]`); if (b) b.disabled = Q.busy && Q.i === i; };
+const SIMPAN_Q = {};
+async function cari(i, diam) {
+  const t = ($('#q' + i)?.value || '').trim(), no = ++tQ; Q = { i, t, res: null, busy: false, err: '' };
+  if (t.length < 3) { tampilQ(i); return diam || toast('Pencarian terlalu pendek\nKetik minimal 3 huruf nama jalan, tempat, atau kota.', 'err'); }
+  const k = koordinat(t); if (k) { Q.res = [{ n: 'Koordinat ' + k.lat.toFixed(5) + ', ' + k.lng.toFixed(5), ...k }]; return tampilQ(i); }
+  if (SIMPAN_Q[t.toLowerCase()]) { Q.res = SIMPAN_Q[t.toLowerCase()]; return tampilQ(i); }
+  Q.busy = true; tampilQ(i);
+  let res = null, err = '';
+  try {   // Google Maps lewat Apps Script foto (sama dengan aplikasi lama)
+    const r = await (await fetch(CONFIG.FOTO_URL, { method: 'POST', body: JSON.stringify({ aksi: 'geo', tok: S.tok, q: t }) })).json();
+    if (r?.ok) res = r.data; else err = r?.pesan || '';
+  } catch (e) { /* cadangan di bawah */ }
+  if (!res) try {   // cadangan otomatis: OpenStreetMap
     const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&accept-language=id&q=' + encodeURIComponent(t));
-    if (!r.ok) throw 0; Q.res = (await r.json()).map(x => ({ n: x.display_name, lat: +x.lat, lng: +x.lon }));
-  } catch (e) { Q.err = 'Pencarian belum bisa dipakai. Tempel koordinat atau ketuk peta.'; }
-  Q.busy = false; if (P.d) gambarToko(i);
+    if (r.ok) res = (await r.json()).map(x => ({ n: x.display_name, lat: +x.lat, lng: +x.lon }));
+  } catch (e) { /* abaikan */ }
+  if (no !== tQ) return;   // sudah ada ketikan yang lebih baru
+  if (res) SIMPAN_Q[t.toLowerCase()] = res; else Q.err = err || 'Pencarian belum bisa dipakai. Tempel koordinat atau ketuk peta.';
+  Q.res = res; Q.busy = false; if (P.d) tampilQ(i);
 }
 
 function ketik(e) {
   const t = e.target, d = P.d; if (!d) return;
+  if (t.dataset.q != null) { const i = +t.dataset.q; clearTimeout(ketik.h); ketik.h = setTimeout(() => cari(i, true), 600); return; }
   if (t.dataset.sr != null) { const i = +t.dataset.sr; d.toko[i].r = +t.value; d.dirty = true; $('#sr' + i).textContent = t.value + ' m'; STM[i]?.circle?.setRadius(+t.value); }
   else if (t.dataset.sn != null) { d.toko[+t.dataset.sn].n = t.value; d.dirty = true; }
   else if (t.dataset.time) { let v = t.value.replace(/[^0-9:]/g, ''); if (/^\d{2}$/.test(v) && e.inputType !== 'deleteContentBackward') v += ':'; t.value = v; }
