@@ -25,7 +25,7 @@ async function muat(k) {
 function gambar() {
   if (!el) return;
   const d = G.data; let h = '<h1 class="gh1">Gaji Saya</h1>';
-  if (!d) h += G.err ? pgErr(G.err, 'data-gsretry') : skel(pgNav(fakeNav(ymdWib(nowMs())), false) + '<div class="gkartus" style="grid-template-columns:minmax(0,420px)">' + pgSkKartu() + '</div>');
+  if (!d) h += G.err ? pgErr(G.err, 'data-gsretry') : skel(pgNav(fakeNav(ymdWib(nowMs())), false)) + '<div class="gkartus" style="grid-template-columns:minmax(0,420px)">' + pgSkKartu({ k: ymdWib(nowMs()) }) + '</div>';
   else {
     hbButuh([d.mulai, d.k]);
     h += pgNav(d, false) + (d.kartu.length ? '<div class="gkartus" style="grid-template-columns:minmax(0,420px)">' + d.kartu.map(c => pgKartu(c, { rentang: pgRentang(d.k) })).join('') + '</div>' : '<div class="empty">Belum ada kartu gaji untuk periode ini.</div>');

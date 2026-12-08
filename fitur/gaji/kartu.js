@@ -61,9 +61,10 @@ export function pgNav(d, admin) {
 }
 /* Kerangka loading: bentuknya sama dengan isi asli, jadi saat data datang tidak ada yang bergeser */
 const pgSk = (w, h) => '<span class="gsk" style="width:' + w + ';height:' + h + 'px"></span>';
-export function pgSkKartu() {
-  let baris = ''; for (let i = 0; i < 7; i++) baris += '<div class="gline">' + pgSk('45%', 13) + pgSk('25%', 13) + '</div>';
-  return '<article class="gkartu" aria-hidden="true"><div class="ghead">' + pgSk('55%', 17) + pgSk('70%', 12) + '</div>' + baris + '<div class="gsub">' + pgSk('50%', 15) + pgSk('25%', 15) + '</div><div class="gtot">' + pgSk('40%', 18) + pgSk('30%', 18) + '</div></article>';
+export function pgSkKartu(o) {   // (1.6.2) kartu asli dengan data contoh, dijadikan bayangan: ukurannya sama dengan kartu yang akan muncul
+  const k = o && o.k || '2026-01-01', hari = [0, 1, 2, 3, 4, 5, 6].map(i => ({ tgl: ymdAdd(k, i - 6), nama: HARI[dow(ymdAdd(k, i - 6))], tglPendek: pgTgl1(ymdAdd(k, i - 6)), st: 'masuk', gaji: 100000 }));
+  const c = { u: '-', n: 'Memuat nama staff', hari, hadir: 7, pokok: 700000, telat: { kali: 0, menit: 0 }, potongan: { nominal: 0 }, bonus: [], potLain: [], koreksi: null, kasbon: null, total: 700000 };
+  return pgKartu(c, Object.assign({ rentang: 'Memuat periode gaji' }, o || {})).replace('<article class="gkartu"', '<article class="gkartu skel" aria-hidden="true"');
 }
 export const skel = h => '<span class="sr">Memuat…</span><div class="skel" aria-hidden="true">' + h + '</div>';
 export const fakeNav = k => ({ k, prev: k, next: null, berjalan: k, status: 'Belum dibayar', dibayar: false, bulan: [{ k, label: 'Desember 2026', terpilih: true }] });

@@ -42,7 +42,7 @@ function loading(jenis) {
   if (jenis === 'kasbon') return skel(kasbonIsi({ daftar: [kb(1), kb(2)] }));
   if (jenis === 'tarif') return skel(tarifIsi({ daftar: [tr(1), tr(2), tr(3)] }));
   return skel(pgNav(fakeNav(k), true) + '<div class="grow2"><button class="btn sm primary">Tandai sudah dibayar</button><button class="btn sm">' + I('sheet', 16) + ' Cetak</button></div>') +
-    '<div class="gkartus" aria-hidden="true">' + pgSkKartu() + pgSkKartu() + pgSkKartu() + '</div>';
+    '<div class="gkartus">' + [1, 2, 3].map(() => pgSkKartu({ admin: true, bisa: true, k })).join('') + '</div>';
 }
 function periodeHtml() {
   const d = PG.data; hbButuh([d.mulai, d.k]);
