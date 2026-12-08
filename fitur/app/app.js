@@ -35,6 +35,8 @@ export function tampil(el) {
   clearInterval(jam); jam = setInterval(() => { const c = $('#clk'); if (!c) { clearInterval(jam); mod[A.page]?.tutup?.(); A.page = ''; return; } /* sudah keluar (mis. sesi habis) */ c.textContent = wib(nowMs()); mod[A.page]?.tik?.(); }, 1000);
   const awal = location.hash.slice(1);
   go(keys.includes(awal) ? awal : keys[0]);
+  // Siapkan kode menu lain di belakang layar, supaya saat pindah menu bayangan loading langsung tampil (tidak putih kosong).
+  setTimeout(() => keys.forEach(k => { if (JALUR[k] && !mod[k]) import(JALUR[k]).then(m => (mod[k] ||= m)).catch(() => {}); }), 1500);
 }
 
 async function go(p) {
@@ -44,6 +46,10 @@ async function go(p) {
   $$('#content .page').forEach(s => (s.hidden = s.id !== 'p-' + p));
   $('#tbSub').textContent = PAGES[p].t; history.replaceState(null, '', '#' + p); scrollTo(0, 0);
   const el = $('#p-' + p);
+  if (!mod[p] && JALUR[p] && !el.innerHTML) {   // cadangan bila kode menu belum siap (sinyal lambat): bayangan berdenyut, bukan layar putih
+    const sk = (w, h) => `<span class="gsk" style="display:block;width:${w};height:${h}px;border-radius:10px"></span>`;
+    el.innerHTML = '<span class="sr">Memuat…</span>' + [0, 1, 2].map(() => `<section class="card stack" aria-hidden="true">${sk('45%', 20)}${sk('100%', 44)}${sk('80%', 16)}${sk('100%', 44)}</section>`).join('');
+  }
   if (!JALUR[p]) { el.innerHTML = `<section class="card"><div class="note info">${svg('info', 18)}<span><b>Menu ${esc(PAGES[p].l)} sedang dipindahkan ke aplikasi baru.</b> Sementara, pakai aplikasi lama untuk menu ini.</span></div></section>`; return; }
   try { mod[p] ||= await import(JALUR[p]); }
   catch (e) { el.innerHTML = `<section class="card"><div class="note err">${svg('warn', 18)}<span>Menu gagal dimuat. Periksa sinyal lalu tekan Perbarui.</span></div></section>`; delete mod[p]; return; }
