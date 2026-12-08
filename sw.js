@@ -1,6 +1,6 @@
 // Service worker: tampilan bisa dibuka meski sinyal putus. Selalu coba internet dulu (supaya versi terbaru langsung dipakai),
 // simpanan hanya cadangan. Data server (Supabase) TIDAK pernah disimpan di sini.
-const CACHE = 'av-1.8.3';
+const CACHE = 'av-1.8.4';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
