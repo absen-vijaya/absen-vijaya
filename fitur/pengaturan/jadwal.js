@@ -9,7 +9,7 @@ export function jadwalKartu(d, fld) {
   const st = d.set, menit = d.jadwal ? Math.round((Date.now() - new Date(d.jadwal.replace(' ', 'T') + ':00+07:00')) / 60000) : null;
   const jalan = menit != null && menit <= 5, isi = d.isi || { mb: 0, persen: 0 };
   return `<section class="card stack"><h2>${I('send', 18)}Telegram, Salinan, dan Arsip</h2>` +
-    (jalan ? `<div class="note info">${svg('checkc', 18)}<span>Jadwal otomatis aktif (terakhir jalan ${esc(d.jadwal.slice(11))} WIB): pulang otomatis, pesan Telegram, salinan Sheet jam 21.00, arsip bulanan.</span></div>`
+    (jalan ? `<div class="note info">${svg('checkc', 18)}<span>Jadwal otomatis aktif (terakhir jalan ${esc(d.jadwal.slice(11))} WIB): pulang otomatis, pesan Telegram, salinan Sheet jam 21.00, arsip (Supabase menyimpan 6 bulan terakhir).</span></div>`
       : `<div class="note err">${svg('warn', 18)}<span>${d.jadwal ? 'Jadwal otomatis berhenti sejak ' + esc(d.jadwal) + ' WIB.' : 'Jadwal otomatis belum dipasang.'} Pulang otomatis, Telegram, dan salinan tidak jalan. Di Apps Script "Absen Vijaya Foto", jalankan pasangJadwal sekali.</span></div>`) +
     (d.tgSiap || !st.chatId ? '' : `<div class="note err">${svg('warn', 18)}<span>Token bot Telegram belum diisi di Script Properties (BOT_TOKEN) Apps Script "Absen Vijaya Foto", jadi pesan belum bisa terkirim.</span></div>`) +
     '<div class="two">' + fld('sLap', 'Jam ringkasan harian', 'laporan', st.laporan, 'WIB, 24 jam. Dikirim tiap hari kerja', 1) +
@@ -20,7 +20,7 @@ export function jadwalKartu(d, fld) {
     `<div><div class="row" style="margin-bottom:6px"><span class="eyebrow">Isi database</span><b>${esc(isi.mb)} MB · ${esc(isi.persen)}%</b></div><div style="height:8px;border-radius:99px;background:var(--s-highest);overflow:hidden"><div style="height:100%;width:${Math.min(100, +isi.persen || 0)}%;background:${isi.persen >= 70 ? 'var(--err)' : 'var(--primary)'}"></div></div><p class="cap" style="margin:6px 0 0">Batas gratis 500 MB. Foto selfie disimpan di Google Drive, bukan di sini.</p></div>` +
     `<div><span class="eyebrow">Riwayat arsip</span>${d.arsip?.length ? '<div class="stack" style="gap:6px;margin-top:8px">' + d.arsip.map(a =>
       `<div class="note ${a.ok ? 'info' : 'err'}">${svg(a.ok ? 'archive' : 'warn', 18)}<span><b>${esc(a.bulan)}</b> · ${esc(a.waktu)} WIB<br>${esc(a.ket)}</span></div>`).join('') + '</div>'
-      : '<p class="cap" style="margin:6px 0 0">Belum ada arsip. Arsip otomatis jalan jam 21.00 setelah salinan, untuk bulan yang sudah lewat 1 minggu dan periode gajinya sudah ditandai dibayar. Hasilnya dikirim ke Telegram.</p>'}</div></section>`;
+      : '<p class="cap" style="margin:6px 0 0">Belum ada arsip. Supabase menyimpan 6 bulan terakhir. Tiap malam jam 21.00, bulan tertua yang sudah lewat 6 bulan dipindah ke Google Sheet, asal semua periode gajinya sudah ditandai sudah dibayar. Hasilnya dikirim ke Telegram. Riwayat bulan itu tetap bisa dibuka (bertanda ARSIP).</p>'}</div></section>`;
 }
 
 export function klikJadwal(t) {
