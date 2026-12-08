@@ -46,6 +46,7 @@ export async function buka(nama, ...arg) {
 function gayaLama(nyala) {
   let l = document.getElementById('css-lama');
   document.getElementById('css-inti').disabled = nyala;
+  if (nyala) document.getElementById('css-awal')?.remove();   // gambar Ippo pembuka hanya untuk layar awal & login
   if (!nyala) { if (l) l.disabled = true; $('#layar').className = ''; return; }
   if (l) { l.disabled = false; return; }
   l = Object.assign(document.createElement('link'), { id: 'css-lama', rel: 'stylesheet', href: 'css/lama.css?v=' + CONFIG.VERSI });
