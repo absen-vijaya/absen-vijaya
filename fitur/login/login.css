@@ -40,3 +40,20 @@
 }
 @media (max-height:520px){.lg-p{gap:7px;padding-block:12px}.lg-p .keys{--ks:46px;gap:6px 18px}.lg-p .keys button{font-size:19px}.lg-p input{padding:9px 14px}.lg-p h1{font-size:18px}}
 @media (orientation:landscape) and (max-height:520px){.lg-p h1,.lg-p>.sub{display:none}.lg-p{padding-block:10px}.lg-p .keys{gap:6px}}
+
+/* 1.6.2: kekaburan & warna disamakan dengan aplikasi lama (kaca buram putih, teks gelap, tombol putih susu bergaris hijau) */
+.lg-p{background:rgba(255,255,255,.34);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 50px rgba(40,30,20,.18)}
+.lg-p,.lg-p .sub,.lg-who,.lg-st,.lg-p label,.lg-p .link{color:#0f172a!important;text-shadow:none!important}
+.lg-p h1{color:#0f5c58;text-shadow:none}
+.lg-p input{background:rgba(255,255,255,.62);border-color:rgba(15,118,110,.35);color:#0f172a}
+.lg-p input::placeholder{color:#64748b}
+.lg-p input:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.2)}
+.lg-who button{background:rgba(255,255,255,.65);border-color:rgba(15,118,110,.35);color:#0f172a}
+.lg-p .dots i{border:1.5px solid #0f766e;box-shadow:none}
+.lg-p .dots i.isi{background:#0f766e;box-shadow:0 0 10px rgba(15,118,110,.45)}
+.lg-p .keys button{background:rgba(255,255,255,.6);border:1px solid rgba(15,118,110,.35);color:#0f172a;text-shadow:none}
+.lg-p .keys button:active{background:rgba(15,118,110,.2)}
+.lg-p .keys .hapus{color:#64748b}
+.lg-p .keys .go{background:linear-gradient(135deg,#0f766e,#0d9488);border-color:rgba(255,255,255,.55);color:#fff}
+.lg-st.err{color:#b91c1c!important}
+@media (orientation:landscape){.lg-p{background:rgba(255,255,255,.34)}}
