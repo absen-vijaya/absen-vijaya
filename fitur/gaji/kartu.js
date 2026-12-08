@@ -57,6 +57,7 @@ export function pgKartu(c, o) {
 export function pgNav(d, admin) {
   const bd = d.dibayar ? 'ok' : 'warn';
   return '<div class="gbar"><button class="gnav" data-gnav="' + esc(d.prev) + '" aria-label="Periode sebelumnya">' + I('chevl', 20) + '</button><div class="gjudul"><b>' + esc(pgRentang(d.k)) + '</b><span class="badge ' + bd + '">' + esc(d.status) + '</span></div><button class="gnav" ' + (d.next ? 'data-gnav="' + esc(d.next) + '"' : 'disabled') + ' aria-label="Periode berikutnya">' + I('chev', 20) + '</button></div>' +
+    (d.arsip ? '<div class="note info" style="margin-top:8px">' + I('archive', 18) + '<span><b>Periode ini sudah diarsip.</b> Kartu gaji dibekukan saat diarsip dan tidak bisa diubah lagi. Absen lengkapnya ada di Google Sheet salinan.</span></div>' : '') +
     (admin ? '<div class="grow2">' + (d.bulan ? '<select class="sel" id="gBulan" aria-label="Pilih bulan">' + d.bulan.map(b => '<option value="' + esc(b.k) + '"' + (b.terpilih ? ' selected' : '') + '>' + esc(b.label) + '</option>').join('') + '</select>' : '') + (d.k !== d.berjalan ? '<button class="btn sm" data-gnav="' + esc(d.berjalan) + '">Periode berjalan</button>' : '') + '</div>' : '');
 }
 /* Kerangka loading: bentuknya sama dengan isi asli, jadi saat data datang tidak ada yang bergeser */
