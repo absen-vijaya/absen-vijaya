@@ -117,3 +117,10 @@ export function titikMenu(k, on) {
   const d = a.querySelector('.nd');
   if (on && !d) a.insertAdjacentHTML('beforeend', '<i class="nd" aria-hidden="true"></i>'); else if (!on && d) d.remove();
 }
+
+// (1.6.2) Jadikan isi contoh sebagai bayangan loading: tiap anak langsung di el diberi kelas skel (kecuali yang cocok dengan `kecuali`, mis. tab).
+// Tampilan asli dipakai apa adanya, jadi saat data datang posisi semua bagian sama persis.
+export function bayangan(el, kecuali) {
+  [...el.children].forEach(c => { if (!(kecuali && c.matches(kecuali))) { c.classList.add('skel'); c.setAttribute('aria-hidden', 'true'); } });
+  el.insertAdjacentHTML('afterbegin', '<span class="sr">Memuat…</span>');
+}
