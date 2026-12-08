@@ -1061,3 +1061,13 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;box-si
 #sheet .fld input[type=time],#sheet .fld input[type=date]{line-height:46px}
 .dateinp{line-height:36px}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:center;margin:0;min-height:0}
+
+/* KERANGKA LOADING SEMUA MENU (1.6.2): isi contoh dijadikan bayangan abu-abu yang berdenyut, ukurannya sama dengan isi asli */
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skel{pointer-events:none;user-select:none}
+.skel :is(b,small,h1,h2,p,.badge,.pill,.btn,button,select,.ini,.gnote,.steps span,.live,.dim,.mb,li>span,li>b,summary,.lnone,.lname,.chip,.lsec span,.d,.cal>*,.wk-nav>*,label,td,h5,.gline>span,.gsub>span,.gtot>span,.gcatatan,.v,.t>span,.s,.eyebrow,.nm){color:transparent!important;background:var(--s-high)!important;border-color:transparent!important;box-shadow:none!important;border-radius:8px;animation:gskp 1.2s ease-in-out infinite}
+.skel :is(button,.btn,select,.badge,.pill,h1,h2) :is(b,small,span){background:none!important;animation:none}
+.skel svg,.skel img,.skel .beacon{visibility:hidden}
+.skel .mskv,.skel .mapbox{background:var(--s-high)!important;animation:gskp 1.2s ease-in-out infinite}
+.skel :is(.btr-box,.btpg,.bth2 img,.bt-pic){background:var(--s-high)!important;border-radius:14px;animation:gskp 1.2s ease-in-out infinite}
+.skel :is(.btr-box,.btpg) *{visibility:hidden}
