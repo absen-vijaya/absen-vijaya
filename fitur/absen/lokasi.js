@@ -19,8 +19,9 @@ function gpsPesan(e) {
 let izinP = null;
 export function izinGate() {
   if (izinP) return izinP;
-  izinP = new Promise(res => {
+  izinP = new Promise(async res => {
     if (lsGet('absenIzin') === '1') return res();
+    await new Promise(r => { const iv = setInterval(() => { if ($('#dlgwrap')?.hidden !== false) { clearInterval(iv); r(); } }, 200); });   // tunggu sapaan selamat datang selesai
     dlg({ kind: 'ask', title: 'Sebentar lagi muncul kotak izin', text: 'Aplikasi memakai kamera untuk foto selfie dan lokasi untuk memeriksa bahwa Anda ada di toko. Setelah ini HP menampilkan kotak izin. Pilih Izinkan. Suara tidak direkam.',
       btns: [{ t: 'Mengerti, lanjut', primary: true, fn: () => lsSet('absenIzin', '1') }] });
     $('#dlgwrap').onclick = null;
