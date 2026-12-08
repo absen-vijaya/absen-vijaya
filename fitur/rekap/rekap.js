@@ -1,8 +1,8 @@
 // FITUR REKAP (admin) · tab HARI INI + pengatur tab. Tampilan sama dengan aplikasi lama (JS_Rekap + mskAdmin).
 // Tab lain di file sendiri: mingguan.js (+ excel.js), foto.js, bukti.js. Tab BINTANG memakai tampilan menu Bintang (fitur/bintang/bintang.js).
 import { S, call } from '../../js/inti.js';
-import { $, esc, svg, A, nowMs, wib, dow, openSheet, closeSheet } from '../../js/ui.js';
-import { R, tabs, fmtTgl, pgSk, skBaris, skOrang, SK_N, ambilFoto, bangunkanFoto } from './bersama.js';
+import { $, esc, svg, A, nowMs, wib, dow, openSheet, closeSheet, ymdWib, bayangan } from '../../js/ui.js';
+import { R, tabs, fmtTgl, ambilFoto, bangunkanFoto } from './bersama.js';
 import * as WK from './mingguan.js';
 import * as FT from './foto.js';
 import * as BK from './bukti.js';
@@ -34,7 +34,7 @@ function bukaTab() {
   if (R.tab === 'foto') return FT.buka();
   if (R.tab === 'bukti') return BK.buka();
   if (R.tab === 'bintang') { el.innerHTML = tabs(); import('../bintang/bintang.js').then(m => { if (A.page === 'rekap' && R.tab === 'bintang') m.tampilDi(el, tabs); }, () => { el.innerHTML = tabs() + '<div class="empty">Bintang gagal dimuat. Periksa sinyal lalu tekan Perbarui.</div>'; }); return; }
-  D ? gambar() : (el.innerHTML = tabs() + skHari());
+  D ? gambar() : skHari();
   muat();
   rkT = setInterval(() => { if (A.page === 'rekap' && R.tab === 'hari' && S.tok && !document.hidden) muat(); }, 60000);
 }
@@ -49,11 +49,10 @@ async function muat() {
   }
   gambar(); return true;
 }
-function skHari() {
-  const tile = `<div class="tile2" aria-hidden="true">${pgSk('60%', 14)}${pgSk('45%', 30)}${pgSk('80%', 13)}</div>`;
-  return SK_N + `<div class="row" aria-hidden="true">${skBaris(['60%', '45%'])}${pgSk('80px', 26, 6)}</div><div class="tiles">${tile + tile + tile + tile}</div>` +
-    `<div class="grid2" aria-hidden="true"><section class="card tg">${pgSk('70%', 16)}${pgSk('95%', 13)}${pgSk('80%', 13)}</section><section class="card flat">${pgSk('45%', 13)}${pgSk('95%', 13)}${pgSk('70%', 13)}</section></div>` +
-    `<div class="row" aria-hidden="true">${pgSk('170px', 18)}</div><div class="chips" aria-hidden="true">${[90, 110, 100, 120, 80].map(w => pgSk(w + 'px', 34, 999)).join('')}</div><div class="grid2">${skOrang() + skOrang() + skOrang() + skOrang()}</div>`;
+function skHari() {   // (1.6.2) tampilan asli + data contoh, dijadikan bayangan
+  const o = { n: 'Memuat nama', u: '-', cek: [], ist: '', kor: false, auto: false, late: false, luar: false, maaf: false, toko: '', jarak: null, libur: false, masuk: '', state: 'belum', pulang: '', lamaIst: null, lateMin: 0 };
+  D = { hit: { belum: 4, libur: 0, tepat: 0, total: 4, istirahat: 0, terlambat: 0 }, tgl: ymdWib(nowMs()), auto: '20:30', batas: 60, jamMasuk: '08:00', laporan: null, daftar: [1, 2, 3, 4].map(i => Object.assign({}, o, { u: '-' + i })) };
+  try { gambar(); bayangan(el, '.tabs2,style'); } finally { D = null; }
 }
 const mskKartu = (teks, c) => `<section class="card msk c${c}"><span class="mskv" aria-hidden="true"></span><div class="mb">${esc(teks)}</div></section>`;
 const akhirBulan = (t, g) => { const p = t.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + g)); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate() === d.getUTCDate(); };
