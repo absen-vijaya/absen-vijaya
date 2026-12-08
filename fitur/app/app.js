@@ -10,7 +10,7 @@ const JALUR = { absen: '../absen/absen.js', rekap: '../rekap/rekap.js', riwayat:
 const mod = {};
 let jam = null, obs = null;
 
-export function tampil(el) {
+export function tampil(el, opsi) {
   const u = S.user || {}, admin = u.peran === 'admin', keys = admin ? ['rekap', 'riwayat', 'libur', 'gaji', 'pengaturan'] : ['absen', 'bintang', 'riwayat', 'libur', 'gajisaya'];
   el.className = 'app';
   el.innerHTML = `<div id="app">
@@ -35,6 +35,8 @@ export function tampil(el) {
   clearInterval(jam); jam = setInterval(() => { const c = $('#clk'); if (!c) { clearInterval(jam); mod[A.page]?.tutup?.(); A.page = ''; return; } /* sudah keluar (mis. sesi habis) */ c.textContent = wib(nowMs()); mod[A.page]?.tik?.(); }, 1000);
   const awal = location.hash.slice(1);
   go(keys.includes(awal) ? awal : keys[0]);
+  // Sapaan setelah masuk (sama dengan aplikasi lama)
+  if (opsi && opsi.sambut != null) dlg({ kind: 'ok', title: 'Selamat datang di Absen Vijaya, ' + (u.nama || '') + '.', text: opsi.sambut || 'Selamat bekerja.', auto: opsi.sambut ? 3800 : 2300 });
   // Siapkan kode menu lain di belakang layar, supaya saat pindah menu bayangan loading langsung tampil (tidak putih kosong).
   setTimeout(() => keys.forEach(k => { if (JALUR[k] && !mod[k]) import(JALUR[k]).then(m => (mod[k] ||= m)).catch(() => {}); }), 1500);
 }
