@@ -94,7 +94,7 @@ export function mountMap() {
     if (!MAP.map) {
       MAP.map = L.map(MAP.host, { zoomControl: true, attributionControl: true, tap: false }).setView([-6.2088, 106.8456], 16);
       MAP.map.attributionControl.setPrefix(false);
-      const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(MAP.map);
+      const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap', referrerPolicy: 'strict-origin-when-cross-origin' }).addTo(MAP.map);
       tl.on('tileload', () => { MAP.ok++; MAP.host.removeAttribute('data-tiles'); });
       tl.on('tileerror', () => { MAP.err++; if (MAP.err >= 4 && !MAP.ok) MAP.host.setAttribute('data-tiles', 'gagal'); });
       MAP.layers = L.layerGroup().addTo(MAP.map);
