@@ -2,7 +2,7 @@
 // dengan penyesuaian: server bintang_bulan (Supabase), tanda sudah dilihat lewat tandai_lihat. Gambar di repo aset GitHub.
 // Tab BINTANG di Rekap memakai tampilDi() dari file ini (satu sumber tampilan Bintang).
 import { S as Si, call } from '../../js/inti.js';
-import { $, esc, svg, A, pad, toast, titikMenu } from '../../js/ui.js';
+import { $, esc, svg, A, pad, toast, titikMenu, ymdWib, nowMs, bayangan } from '../../js/ui.js';
 
 const BT = { data: null, bulan: '', err: '', t: 0, cache: {}, seq: 0 };
 const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -15,13 +15,20 @@ const pgSk = (w, h, r) => '<span class="gsk" style="width:' + w + ';height:' + h
 const skBaris = a => '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">' + pgSk(a[0], 16) + pgSk(a[1], 13) + '</div>';
 const skOrang = () => '<div class="person" aria-hidden="true"><div class="top"><div class="who" style="flex:1">' + pgSk('42px', 42, 10) + skBaris(['55%', '75%']) + '</div>' + pgSk('80px', 24, 6) + '</div><div class="meta">' + pgSk('55%', 14) + pgSk('30%', 14) + '</div></div>';
 const skNav = () => '<div class="wk-nav" aria-hidden="true">' + pgSk('52px', 52, 14) + '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">' + pgSk('70%', 17) + pgSk('40%', 13) + '</div>' + pgSk('52px', 52, 14) + '</div>';
-const skBintang = () => '<span class="sr">Memuat…</span><div class="wk-top">' + skNav() + '</div><div class="bt-hero" aria-hidden="true">' + pgSk('54px', 54, 14) + skBaris(['50%', '80%']) + '</div><div style="margin-top:12px" aria-hidden="true">' + pgSk('100%', 220, 14) + '</div><div class="row" style="margin-top:14px" aria-hidden="true">' + pgSk('190px', 18) + pgSk('90px', 24, 6) + '</div><div class="grid2" style="margin-top:8px">' + skOrang() + skOrang() + '</div>';
+const skLama = () => '<span class="sr">Memuat…</span><div class="wk-top">' + skNav() + '</div><div class="bt-hero" aria-hidden="true">' + pgSk('54px', 54, 14) + skBaris(['50%', '80%']) + '</div><div style="margin-top:12px" aria-hidden="true">' + pgSk('100%', 220, 14) + '</div><div class="row" style="margin-top:14px" aria-hidden="true">' + pgSk('190px', 18) + pgSk('90px', 24, 6) + '</div><div class="grid2" style="margin-top:8px">' + skOrang() + skOrang() + '</div>';
 
 /* tempat tampil: el + kepala (judul halaman staf atau tab Rekap admin) */
 let EL = null, KEPALA = () => '', siapa = '';
+// Bayangan = tampilan asli dengan data contoh (bentuk & ukuran sama), jadi saat data datang tidak bergeser (1.6.2)
+function skBintang() {
+  const t = ymdWib(nowMs()), b = t.slice(0, 7), lalu = BT.cache[BT.bulan || b];
+  const F = lalu || { bulan: b, bulanIni: b, sampai: t, staff: Si.user?.peran === 'staff', ruang: {}, toko: ['A', 'B', 'C', 'D', 'E'],
+    baris: [{ n: 'Memuat nama', u: '-1', tk: 1, avg: '08:00', toko: '', juara: true, masuk: 1, bintang: true, beruntun: 0 }, { n: 'Memuat nama', u: '-2', tk: 2, avg: '08:00', toko: '', juara: false, masuk: 1, bintang: true, beruntun: 0 }] };
+  try { return btNav(F) + btBody(F); } catch (e) { return skLama(); }
+}
 function gambar() {
   if (!EL || !EL.isConnected) return;
-  if (!BT.data) { EL.innerHTML = KEPALA() + (BT.err ? '<div class="empty">' + esc(BT.err) + '<br><button class="btn sm" data-btretry="1" style="margin-top:10px">Coba lagi</button></div>' : skBintang()); return; }
+  if (!BT.data) { const kp = KEPALA(); EL.innerHTML = kp + (BT.err ? '<div class="empty">' + esc(BT.err) + '<br><button class="btn sm" data-btretry="1" style="margin-top:10px">Coba lagi</button></div>' : skBintang()); if (!BT.err) bayangan(EL, '.tabs2,h1,.gh1,style'); return; }
   EL.innerHTML = KEPALA() + btNav(BT.data) + btBody(BT.data);
 }
 async function muat(bulan) {
