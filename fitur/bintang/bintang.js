@@ -193,7 +193,7 @@ function btHero(D,juara){
 }
 function btNav(D){
   var p=D.bulan.split('-'),label=BLN[+p[1]-1]+' '+p[0],ini=D.bulan===D.bulanIni,sm=tp(D.sampai);
-  return '<div class="wk-top"><div class="wk-nav"><button type="button" data-btn="-1" aria-label="Bulan sebelumnya">'+svg('chevl',26)+'</button><div><b>'+esc(label)+'</b><small>'+(ini?'Data sampai '+sm.d+' '+BLNP[sm.m-1]:'Satu bulan penuh')+'</small></div><button type="button" data-btn="1" aria-label="Bulan berikutnya"'+(ini?' disabled':'')+'>'+svg('chev',26)+'</button></div></div>';
+  return (D.arsip?'<div class="note info" style="margin-bottom:10px">'+svg('archive',18)+'<span><b>Bulan ini sudah diarsip.</b> Peringkat Bintang dibekukan saat diarsip, jadi tetap sama seperti hasil akhir bulan itu.</span></div>':'')+'<div class="wk-top"><div class="wk-nav"><button type="button" data-btn="-1" aria-label="Bulan sebelumnya">'+svg('chevl',26)+'</button><div><b>'+esc(label)+'</b><small>'+(ini?'Data sampai '+sm.d+' '+BLNP[sm.m-1]:'Satu bulan penuh')+'</small></div><button type="button" data-btn="1" aria-label="Bulan berikutnya"'+(ini?' disabled':'')+'>'+svg('chev',26)+'</button></div></div>';
 }
 function btPenjelasan(D){
   return '<div class="bt-jelas">'+
