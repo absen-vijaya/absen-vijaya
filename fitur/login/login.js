@@ -118,7 +118,7 @@ function masuk(p, langkah2) {
       setSesi(d.token, d.user); st('Kode benar!'); panel(false);
       await new Promise(r => putar('gong', r));
       if (d.wajibGanti) { panel(true); return ganti(p, true); }
-      toast('Berhasil masuk\nSelamat datang, ' + d.user.nama + '.'); buka('beranda');
+      buka('beranda', { sambut: '' });
     } catch (e) { st(e.pesan || 'Gagal masuk. Coba lagi.', 1); goyang(); putar('salah', () => putar('sapa')); }
   });
 }
@@ -141,7 +141,7 @@ function ganti(p, wajib) {
     else {
       st('Menyimpan kode baru…'); putar('cek');
       try { await call('ganti_pin', { p_lama: lama, p_baru: baru }); panel(false); await new Promise(r => putar('gong', r));
-        toast('Kode berhasil diganti\nPakai kode baru saat masuk berikutnya.'); return buka('beranda'); }
+        return buka('beranda', { sambut: 'Kode berhasil diganti. Pakai kode baru saat masuk berikutnya. Selamat bekerja.' }); }
       catch (e) { st(e.pesan || 'Gagal menyimpan. Coba lagi.', 1); goyang(); tahap = e.kode === 'LOGIN' ? 0 : 1; putar('salah', () => putar('sapa')); }
     }
     tulis();
