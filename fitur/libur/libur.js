@@ -3,12 +3,12 @@
 import { S as Si, call } from '../../js/inti.js';
 import { $, $$, esc, svg, A, nowMs, ymdWib, ymdAdd, dow, pad, toast, dlg, sibuk, openSheet, closeSheet, titikMenu } from '../../js/ui.js';
 import { HB, merah, wajibMasuk, hbKelas, hbJenis, hbJenisW, hbInfo, wmBadge, hbTahun, hbButuh, hbTerapkan } from '../../js/hb.js';
+import { bayangan } from '../../js/ui.js';
 
 const S = { get role() { return Si.user?.peran; }, get tok() { return Si.tok; }, get user() { return { u: Si.user?.u }; }, get page() { return A.page; } };
 const hariIniStr = () => ymdWib(nowMs());
 let EL = null, siapa = '';
-const pgSk = (w, h, r) => '<span class="gsk" style="width:' + w + ';height:' + h + 'px' + (r ? ';border-radius:' + r + 'px' : '') + '"></span>';
-const SK_N = '<span class="sr">Memuat…</span>';
+
 
 /* ---------- dipanggil kerangka aplikasi ---------- */
 export function buka(el) {
@@ -157,10 +157,15 @@ function lbEditCount(){var n=0;Object.keys(LB.edits).forEach(function(t){Object.
 function renderLibur(){
   if(S.page!=='libur')return;
   var el=EL;if(!el)return;
-  if(!LB.ready){
-    el.innerHTML=LB.err?'<div class="empty">'+esc(LB.err)+'<br><button class="btn sm" data-lbretry="1" style="margin-top:10px">Coba lagi</button></div>':skLibur();
+  if(!LB.ready){   /* bayangan = tampilan asli tanpa data, jadi saat data datang posisinya sama (1.6.2) */
+    el.innerHTML=LB.err?'<div class="empty">'+esc(LB.err)+'<br><button class="btn sm" data-lbretry="1" style="margin-top:10px">Coba lagi</button></div>':lbHalaman();
+    if(!LB.err)bayangan(el);
     return;
   }
+  el.innerHTML=lbHalaman();
+}
+function lbHalaman(){
+  if(!LB.month)LB.month=bulanDari(hariIniStr());if(!LB.weekStart)LB.weekStart=hariIniStr();
   var t=hariIniStr(),b=ymdAdd(t,1),adm=lbAdm();
   hbButuh([t,ymdAdd(t,LB_DEPAN),LB.month?LB.month+'-01':'',LB.weekStart,LB.weekStart?ymdAdd(LB.weekStart,6):''],renderLibur);
   var h='<div class="lhero">'+lbHero(t,'now','Hari ini')+lbHero(b,'next','Besok')+'</div>';
@@ -180,7 +185,7 @@ function renderLibur(){
      lbWeek()+'<div style="font-size:14px;color:var(--fg-dim)">Gembok = staff sudah absen hari itu, tanggalnya sudah diarsipkan, atau tanggal itu WAJIB MASUK.</div>'+
      '<button class="bigbtn" type="button" data-lbsave="1" style="max-width:360px"'+(ec?'':' disabled')+'>'+svg('check',22)+'Simpan perubahan'+(ec?' ('+ec+')':'')+'</button></div></div>';
   }
-  el.innerHTML=h;
+  return h;
 }
 async function klikLibur(e){
   var t=e.target.closest('[data-lbretry],[data-lbd],[data-lbatur],[data-lbm],[data-lbw],[data-lbwk],[data-lbsave],[data-lbarc],[data-lbsemua]');if(!t)return;
@@ -345,15 +350,4 @@ async function lbSemuaSheet(){
   $('#hbOk').addEventListener('click',function(){if(!jalan)kirim(false)});
 }
 
-function skLibur(){
-  var hero='<div class="lcardx" aria-hidden="true"><div class="lh">'+pgSk('80px',22,999)+pgSk('110px',15)+'</div><div class="lnames">'+pgSk('110px',46,14)+pgSk('90px',46,14)+'</div></div>';
-  var h=SK_N+'<div class="lhero">'+hero+hero+'</div>';
-  if(lbAdm()){
-    var cal='';for(var i=0;i<35;i++)cal+=pgSk('100%',58,12);
-    h+='<div style="margin-top:16px" aria-hidden="true">'+pgSk('100%',56,16)+'</div><div class="lsec" aria-hidden="true">'+pgSk('140px',19)+'</div>'+
-       '<div class="lcardx" aria-hidden="true"><div class="calhead">'+pgSk('48px',48,14)+pgSk('140px',19)+pgSk('48px',48,14)+'</div><div class="cal">'+cal+'</div></div>';
-  }
-  var rows='';for(var j=0;j<5;j++)rows+='<div class="lrow" aria-hidden="true"><div class="d" style="gap:4px">'+pgSk('30px',13)+pgSk('34px',28)+'</div><div class="lnames">'+pgSk('110px',46,14)+'</div></div>';
-  return h+'<div class="lsec" aria-hidden="true">'+pgSk('200px',19)+pgSk('110px',15)+'</div><div class="llist">'+rows+'</div>';
-}
 
