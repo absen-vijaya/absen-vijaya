@@ -132,6 +132,7 @@ const koordinat = t => { const m = String(t).match(/(-?\d{1,3}\.\d+)\s*[,;\s]\s*
 // Hanya kotak hasil yang digambar ulang (isian tetap fokus, bisa terus mengetik). Pilihan muncul sendiri saat mengetik.
 const tampilQ = i => { const el = $('#qr' + i); if (el) el.innerHTML = qisi(i); const b = EL.querySelector(`[data-qgo="${i}"]`); if (b) b.disabled = Q.busy && Q.i === i; };
 const SIMPAN_Q = {};
+const pusat = () => { const a = P.d.toko.filter(t => t.set); return a.length ? { lat: a.reduce((x, t) => x + t.lat, 0) / a.length, lng: a.reduce((x, t) => x + t.lng, 0) / a.length } : {}; };   // tengah toko yang sudah ada
 async function cari(i, diam) {
   const t = ($('#q' + i)?.value || '').trim(), no = ++tQ; Q = { i, t, res: null, busy: false, err: '' };
   if (t.length < 3) { tampilQ(i); return diam || toast('Pencarian terlalu pendek\nKetik minimal 3 huruf nama jalan, tempat, atau kota.', 'err'); }
@@ -140,11 +141,11 @@ async function cari(i, diam) {
   Q.busy = true; tampilQ(i);
   let res = null, err = '';
   try {   // Google Maps lewat Apps Script foto (sama dengan aplikasi lama)
-    const r = await (await fetch(CONFIG.FOTO_URL, { method: 'POST', body: JSON.stringify({ aksi: 'geo', tok: S.tok, q: t }) })).json();
+    const r = await (await fetch(CONFIG.FOTO_URL, { method: 'POST', body: JSON.stringify({ aksi: 'geo', tok: S.tok, q: t, ...pusat() }) })).json();
     if (r?.ok) res = r.data; else err = r?.pesan || '';
   } catch (e) { /* cadangan di bawah */ }
   if (!res) try {   // cadangan otomatis: OpenStreetMap
-    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&accept-language=id&q=' + encodeURIComponent(t));
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&accept-language=id' + (pusat().lat ? `&viewbox=${pusat().lng - .3},${pusat().lat + .3},${pusat().lng + .3},${pusat().lat - .3}` : '') + '&q=' + encodeURIComponent(t));
     if (r.ok) res = (await r.json()).map(x => ({ n: x.display_name, lat: +x.lat, lng: +x.lon }));
   } catch (e) { /* abaikan */ }
   if (no !== tQ) return;   // sudah ada ketikan yang lebih baru
