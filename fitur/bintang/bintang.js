@@ -122,7 +122,7 @@ var BT_KPL=[0,36.7,44.6,47.3,36,50.8,43.5,56.2,39.8,37.7,49.6,37.4,42.9,54.7,39,
 function btTokoh(m,x,y,kls,ikon,tanpaNama){
   var kp=BT_KPL[+m.tk]||45;
   return '<div class="btp '+btTone(m)+(kls?' '+kls:'')+'" data-bu="'+esc(m.u)+'" title="'+esc(m.n)+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%">'+
-   '<img class="t" alt="" loading="lazy" src="'+BTA+'tokoh'+(+m.tk||1)+'.webp" style="animation-delay:-'+((m.u.length*0.53)%3).toFixed(2)+'s">'+
+   '<img class="t" alt="" src="'+BTA+'tokoh'+(+m.tk||1)+'.webp" style="animation-delay:-'+((m.u.length*0.53)%3).toFixed(2)+'s">'+
    (m.juara?'<img class="ik cr" alt="" style="left:'+kp+'%" src="'+BTA+'mahkota.webp">':'')+(m.bintang&&/j\d/.test(kls||'')?'<span class="ik st'+(m.juara?' at':'')+'" style="left:'+kp+'%">'+BT_STAR.replace('width="14" height="14"','')+'</span>':'')+
    (tanpaNama?'':'<span class="nm">'+esc(kata(String(m.n).split(' ')[0],9))+'</span>')+'</div>';
 }
@@ -148,7 +148,7 @@ function btStore(nama,list,ruang){
   var bintang=list.filter(function(m){return m.bintang}).length;
   var daftar=list.slice().sort(function(a,b){return (b.juara-a.juara)||(b.bintang-a.bintang)}).map(function(m){
     return '<span class="btc '+btTone(m)+'" data-bu="'+esc(m.u)+'">'+(m.juara?'<img alt="" src="'+BTA+'mahkota.webp">':m.bintang?'<i>'+BT_STAR.replace('width="14" height="14"','width="13" height="13"')+'</i>':'')+esc(kata(String(m.n).split(' ')[0],12))+'</span>'}).join('');
-  return '<div class="btr"><div class="btr-box"><img class="btr-bg" alt="" loading="lazy" src="'+BTA+'ruang'+(+ruang||1)+'.webp">'+h+'</div>'+
+  return '<div class="btr"><div class="btr-box"><img class="btr-bg" alt="" decoding="async" src="'+BTA+'ruang'+(+ruang||1)+'.webp">'+h+'</div>'+
    '<b class="tn">'+esc(kata(nama,22))+'</b><small>'+(n?n+' staff · '+bintang+' bintang':'Belum ada absen')+'</small>'+(n?'<div class="btcs">'+daftar+'</div>':'')+'</div>';
 }
 function btScene(D){
