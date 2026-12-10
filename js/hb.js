@@ -37,7 +37,7 @@ export function hbReset() { HB.th = {}; HB.m = {}; HB.wm = {}; HB.pend = {}; HB.
 // Keterangan satu tanggal: jenis dan nama hari besarnya + label WAJIB MASUK
 export function hbInfo(t, awal) {
   const m = merah(t), w = wajibMasuk(t); if (!m && !w) return '';
-  return '<div class="hbinfo"><div class="hbtx"><small class="hbjenis">' + esc((awal || '') + (m ? hbJenis(m) + (w ? ' · Ditutup admin' : '') : 'Ditutup admin')) + '</small><b class="hbnama">' + (m ? esc(m.n) : 'Tanggal biasa') + '</b></div>' + (w ? wmBadge() : '') + '</div>';
+  return '<div class="hbinfo"><div class="hbtx"><small class="hbjenis">' + esc((awal || '') + (m ? hbJenis(m) : 'Tanggal biasa') + (w ? ' · Ditutup admin' : '')) + '</small><b class="hbnama">' + (m ? esc(m.n) : '&nbsp;') + '</b></div>' + (w ? wmBadge() : '') + '</div>';
 }
 // Label kecil di samping tanggal: "Libur nasional · Natal"
 export function hbChip(t) {
