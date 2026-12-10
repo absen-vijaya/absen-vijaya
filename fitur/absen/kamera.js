@@ -58,6 +58,13 @@ export function stopCam() {
   if (CAM.video) CAM.video.srcObject = null;
   if (X.cam.st === 'live' || X.cam.st === 'wait') X.cam = { st: 'idle', msg: '' };
 }
+// Foto hitam (kamera belum benar-benar menyala): rata-rata terang gambar kecil hampir nol.
+function hitam(src) {
+  try { const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, 24, 24);
+    const d = g.getImageData(0, 0, 24, 24).data; let t = 0; for (let i = 0; i < d.length; i += 4) t += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; return t / (d.length / 4) < 12; }
+  catch (e) { return false; }
+}
+function tolakHitam() { toast('Foto masih hitam\nKamera belum menyala sempurna. Tunggu 2 detik sampai wajah terlihat di layar, lalu tekan Ambil Foto lagi.', 'err'); lapor('Foto hitam ditolak (kamera belum menyala)'); }
 function toJpeg(src, w, h) {
   const k = Math.min(1, 640 / Math.max(w, h)), c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
@@ -82,6 +89,7 @@ function fotoSiap(u) {
 const tolakWajah = (st, asal) => { toast((FMSG[st] || FMSG.nol) + '\n' + (FTIP[st] || FTIP.nol), 'err'); lapor('Cek wajah' + asal + ': ' + (FMSG[st] || FMSG.nol)); };
 export function ambilFoto() {
   if (!(X.cam.st === 'live' && CAM.video?.videoWidth)) { faceLoad(); $('#selfieFile').click(); return; }   // kamera langsung tidak bisa: kamera bawaan HP
+  if (hitam(CAM.video)) return tolakHitam();
   if (!FACE.lm && FACE.gagal) { X.wajah = 'tanpa'; fotoSiap(toJpeg(CAM.video, CAM.video.videoWidth, CAM.video.videoHeight)); return; }   // semua server gagal: tetap boleh, ditandai
   if (!FACE.lm || (FACE.handLoad && !FACE.hand && !FACE.handGagal)) { toast('Pemeriksa wajah sedang disiapkan\nTunggu beberapa detik, lalu tekan Ambil Foto lagi.', 'info'); lapor('Pemeriksa wajah belum siap (kamera langsung)'); return; }
   let st = ''; try { st = faceCek(CAM.video, CAM.video.videoWidth, CAM.video.videoHeight); } catch (e) { /* dianggap belum terlihat */ }
