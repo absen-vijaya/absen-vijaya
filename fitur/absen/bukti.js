@@ -2,6 +2,7 @@
 // Data dari coba_saya (percobaan absen masuk hari ini). Muncul hanya bila ada percobaan yang gagal.
 import { call } from '../../js/inti.js';
 import { esc, svg, A } from '../../js/ui.js';
+import { X } from './keadaan.js';
 
 export const C = { list: [], t: 0 };
 const KATA = {
@@ -24,9 +25,11 @@ export function kotakCoba() {
   const belum = A.day.state === 'belum', awal = gagal[0].jam;
   if (!belum && !(A.day.late && awal < String(A.day.masuk).slice(0, 5))) return '';
   const akhir = gagal[gagal.length - 1], [kal, cara] = KATA[akhir.jenis] || [akhir.sebab || 'Absen belum tersimpan.', 'coba lagi. Kalau terus gagal, hubungi admin.'];
+  const lokOk = akhir.jenis === 'lokasi' && X.pos && Date.now() - X.pos.ts < 120000;   // GPS sudah terbaca lagi: jangan tampilkan keluhan lama
+  const [k2, c2] = lokOk ? ['Lokasi sekarang sudah terbaca.', 'tekan Absen Masuk lagi.'] : [kal, cara];
   const daftar = C.list.map(x => esc(x.jam) + ' · ' + (x.hasil === 'berhasil' ? '<b>berhasil masuk</b>' : 'gagal (' + PENDEK[x.jenis] + ')')).join('<br>');
   return '<section class="card" style="border-left:4px solid var(--err)">' +
-    (belum ? `<h3 style="margin:0 0 6px;color:var(--err)">Absen belum berhasil</h3><p style="margin:0 0 10px;font-size:15.5px">${esc(kal)}<br><b>Cara memperbaiki:</b> ${esc(cara)}</p>` : '') +
+    (belum ? `<h3 style="margin:0 0 6px;color:var(--err)">Absen belum berhasil</h3><p style="margin:0 0 10px;font-size:15.5px">${esc(k2)}<br><b>${lokOk ? 'Langkah berikutnya' : 'Cara memperbaiki'}:</b> ${esc(c2)}</p>` : '') +
     `<div style="padding:10px 12px;border-radius:10px;background:rgba(16,185,129,.12);color:var(--ok)"><b>${svg('check', 16)} Percobaan absenmu sudah tercatat jam ${esc(awal)}</b>` +
     `<div style="font-size:14px;margin-top:3px">${belum ? 'Kalau nanti absenmu masuk lebih lambat, admin bisa melihat bahwa kamu sudah mencoba lebih awal.' : 'Admin bisa melihat bahwa kamu sudah mencoba lebih awal dan bisa memaafkan telatnya.'}</div></div>` +
     `<div class="dim" style="font-size:14px;margin-top:10px"><span class="eyebrow">Percobaan hari ini</span><br>${daftar}</div></section>`;
