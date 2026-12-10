@@ -40,7 +40,7 @@ export function gambarUlang() { const y = scrollY; gambar(); scrollTo(0, y); }
 
 // data contoh untuk bayangan loading (bentuk sama dengan isi asli)
 function contoh() {
-  return { set: { jamMasuk: '08:00', tol: 0, batas: 60, mode: 'tandai', auto: '20:30', laporan: '08:10', liburBesok: '20:00', chatId: '', sheetId: '', hari: [1, 1, 1, 1, 1, 1, 1] },
+  return { set: { jamMasuk: '08:00', tol: 0, buka: 60, batas: 60, mode: 'tandai', auto: '20:30', laporan: '08:10', liburBesok: '20:00', chatId: '', sheetId: '', hari: [1, 1, 1, 1, 1, 1, 1] },
     toko: [{ n: 'VIJAYA TOKO', lat: -6.3, lng: 106.7, r: 20, on: true, set: true }], staff: ['Admin', 'Staf Satu', 'Staf Dua'].map((n, i) => ({ u: 'staf' + i, n, peran: i ? 'staff' : 'admin', aktif: true })),
     arsip: [], isi: { mb: 0, persen: 0 }, jadwal: '', tgSiap: true, contoh: true };
 }
@@ -77,7 +77,7 @@ function gambar(contohSaja) {
     `<div class="note info">${svg('info', 18)}<span>${st.mode === 'tandai' ? 'Staff tetap bisa absen di mana pun. Baris di luar radius ditandai Di Luar Area untuk admin.' : 'Absen ditolak jika di luar radius semua toko. Pesan menampilkan jarak ke toko terdekat.'}</span></div></section>` +
     '</div><div class="col">' +
     `<section class="card stack"><h2>${I('clock', 18)}Aturan Jam Kerja</h2><div class="two">` + fld('sMasuk', 'Jam masuk', 'jamMasuk', st.jamMasuk, 'WIB', 1) + fld('sTol', 'Toleransi terlambat', 'tol', st.tol, 'menit') +
-    fld('sBatas', 'Batas istirahat', 'batas', st.batas, 'menit') + fld('sAuto', 'Pulang otomatis', 'auto', st.auto, 'WIB, 24 jam. Untuk yang lupa pulang', 1) + '</div>' +
+    fld('sBatas', 'Batas istirahat', 'batas', st.batas, 'menit') + fld('sAuto', 'Pulang otomatis', 'auto', st.auto, 'WIB, 24 jam. Untuk yang lupa pulang', 1) + fld('sBuka', 'Absen masuk dibuka', 'buka', st.buka ?? 60, 'menit sebelum jam masuk (0 = kapan saja)') + '</div>' +
     `<div class="note err">${svg('bell', 18)}<span id="lateNote">${esc(catatanTelat())}</span></div>` +
     `<div><div class="row" style="margin-bottom:8px"><span class="eyebrow">Hari kerja aktif</span><span class="eyebrow" style="color:var(--primary)" id="hariN">${st.hari.filter(Boolean).length} hari terpilih</span></div><div class="days">${HARI.map((h, i) => `<button class="chip" data-hari="${i}" aria-pressed="${!!st.hari[i]}">${h}</button>`).join('')}</div></div></section>` +
     jadwalKartu(d, fld) + staffKartu(d) +
