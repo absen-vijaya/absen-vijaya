@@ -95,7 +95,7 @@ function leaflet() {
   });
 }
 const gagalPeta = `<div class="mapfail">${svg('warn', 18)}<span>Peta tidak bisa dimuat. Pakai pencarian atau tempel koordinat.</span></div>`;
-function hapusPeta() { Object.values(STM).forEach(o => { try { o.map.remove(); } catch (e) { /* abaikan */ } }); STM = {}; }
+function hapusPeta() { Object.values(STM).forEach(o => { try { o.ro?.disconnect(); o.map.remove(); } catch (e) { /* abaikan */ } }); STM = {}; }
 async function petaToko(i) {
   let L; try { L = await leaflet(); } catch (e) { const el = $('#smap' + i); if (el) el.innerHTML = gagalPeta; return; }
   const el = $('#smap' + i), s = P.d?.toko[i]; if (!el || !s || el._leaflet_id) return;
@@ -108,7 +108,9 @@ async function petaToko(i) {
     P.d.toko.forEach((t, k) => { if (k !== i && t.set) L.circle([t.lat, t.lng], { radius: t.r, color: '#0f766e', weight: 1, opacity: .45, fillOpacity: .05, interactive: false }).addTo(map); });
     if (s.set) pasangPin(i);
     map.on('click', e => geser(i, e.latlng.lat, e.latlng.lng));
-    setTimeout(() => map.invalidateSize(), 0);
+    // Peta ikut ukuran kotak setiap kali berubah (kotak sempat kecil saat dibuat = peta pecah-pecah)
+    if (window.ResizeObserver) { o.ro = new ResizeObserver(() => map.invalidateSize()); o.ro.observe(el); }
+    [0, 300, 1000].forEach(t => setTimeout(() => map.invalidateSize(), t));
   } catch (e) { el.innerHTML = gagalPeta; }
 }
 function pasangPin(i) {
@@ -125,7 +127,7 @@ function geser(i, lt, ln, seret) {
 }
 function gambarToko(i) {
   const el = EL.querySelector(`[data-store="${i}"]`); if (!el) return;
-  if (STM[i]) { try { STM[i].map.remove(); } catch (e) { /* abaikan */ } delete STM[i]; }
+  if (STM[i]) { try { STM[i].ro?.disconnect(); STM[i].map.remove(); } catch (e) { /* abaikan */ } delete STM[i]; }
   el.outerHTML = tokoKartu(P.d.toko[i], i); petaToko(i);
 }
 const koordinat = t => { const m = String(t).match(/(-?\d{1,3}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)/); if (!m) return null; const a = +m[1], b = +m[2]; return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { lat: a, lng: b } : null; };
