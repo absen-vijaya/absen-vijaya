@@ -31,12 +31,15 @@ export async function muat(tgl) {
 
 const waktu = s => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/); return m ? tp(m[1]).d + ' ' + BLNP[tp(m[1]).m - 1] + ' ' + m[2] : ''; };
 function kartu(r) {
-  const gagal = (r.gagal || []).map(g => g.jam + ' ' + SEBAB[g.jenis]).join(' · ');
+  const km = m => m < 1000 ? m + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
+  const gagal = (r.gagal || []).map(g => g.jam + ' ' + SEBAB[g.jenis] + ' (' + (g.jarak == null ? 'tanpa lokasi' : km(g.jarak) + ' dari ' + g.tk) + ')' + (g.awal ? ' · terlalu awal' : '')).join(' · ');
+  const curiga = (r.gagal || []).length && !(r.gagal || []).some(g => g.jarak != null && g.jarak <= 300 && !g.awal);
   return `<article class="person"><div class="top"><div style="min-width:0"><b style="font-size:16px">${esc(r.n)}${r.toko ? ' · ' + esc(r.toko) : ''}</b>` +
     `<small class="dim" style="display:block;font-size:14px">Mencoba <b>${esc(r.mencoba)}</b> · masuk <b>${esc(r.masuk)}</b> · jadwal ${esc(r.jadwal)}</small></div>` +
     (r.maaf ? '<span class="badge ok">Dimaafkan</span>' : `<span class="badge warn">Telat ${r.telat} menit</span>`) + '</div>' +
     (r.maaf ? `<div class="note info" style="margin:0"><span>Dimaafkan oleh ${esc(r.maaf.oleh)} · ${esc(waktu(r.maaf.waktu))} · <button type="button" data-bkbatal="${r.id}" style="background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;font-weight:600;cursor:pointer">Batalkan</button></span></div>`
-      : `<div class="note" style="margin:0"><span>Gagal: ${esc(gagal || '-')}</span></div>`) +
+      : `<div class="note" style="margin:0"><span>Gagal: ${esc(gagal || '-')}</span></div>`
+      + (r.maaf || !curiga ? '' : `<div class="note err" style="margin:0"><span><b>Perlu hati-hati:</b> tidak ada percobaan dari dekat toko di jam wajar. Pastikan dulu sebelum memaafkan.</span></div>`)) +
     '<div class="btnrow">' + (r.maaf ? '' : `<button type="button" class="btn primary flex1" data-bkmaaf="${r.id}">Maafkan telat</button>`) +
     (r.foto ? `<button type="button" class="btn flex1" data-bkfoto="${r.id}">${svg('camera', 16)}Lihat foto</button>` : '') + '</div></article>';
 }
