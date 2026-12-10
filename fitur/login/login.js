@@ -2,6 +2,14 @@
 // Masuk (nama + PIN 6 angka), ganti PIN, pasang admin pertama (?pasang).
 // HP tegak: 2 langkah (nama, lalu PIN). Miring/laptop: nama + PIN sekaligus. Laptop bisa ketik angka di keyboard.
 import { $, toast, sambilMuat, call, panggil, setSesi, buka } from '../../js/inti.js';
+import { CONFIG } from '../../js/config.js';
+// Siapkan kode & gaya aplikasi di belakang layar, supaya setelah gong langsung tampil (tidak tertahan di gambar gong).
+let disiapkan = false;
+function siapkan() {
+  if (disiapkan) return; disiapkan = true;
+  import('../app/app.js').catch(() => { disiapkan = false; });
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', as: 'style', href: 'css/lama.css?v=' + CONFIG.VERSI }));
+}
 
 const miring = () => matchMedia('(orientation:landscape)').matches;
 let root, arah, ulang, nama = '', akhirVid;
@@ -17,10 +25,19 @@ function siapkan(el) {
 }
 function isiVideo() {
   const o = miring() ? 'l' : 'p'; if (arah === o) return; arah = o;
-  $('.lg-v', root).innerHTML = ['sapa', 'cek', 'gong', 'salah'].map(n =>
-    `<video data-n="${n}" muted playsinline preload="auto" poster="video/${n}_${o}.jpg" src="video/${n}_${o}.mp4"></video>`).join('');
+  // Bertahap supaya HP tidak berebut sinyal: sapa dulu; cek & gong setelah sapa siap; salah terakhir. Lalu kode aplikasi disiapkan.
+  $('.lg-v', root).innerHTML = ['sapa', 'cek', 'gong', 'salah'].map(n => n === 'sapa'
+    ? `<video data-n="sapa" muted playsinline preload="auto" poster="video/sapa_${o}.jpg" src="video/sapa_${o}.mp4"></video>`
+    : `<video data-n="${n}" muted playsinline preload="none" data-src="video/${n}_${o}.mp4" data-poster="video/${n}_${o}.jpg"></video>`).join('');
   $('.lg-bg', root).style.backgroundImage = `url(video/sapa_${o}.jpg)`;
   putar('sapa');
+  const v = $('.lg-v video[data-n="sapa"]', root); let lanjut = false;
+  const muat = () => { if (lanjut || arah !== o) return; lanjut = true; muatVideo(['cek', 'gong']); setTimeout(() => { muatVideo(['salah']); siapkan(); }, 1500); };
+  v.addEventListener('canplaythrough', muat, { once: true }); setTimeout(muat, 2500);
+}
+function muatVideo(daftar) {
+  daftar.forEach(n => { const v = root?.querySelector(`.lg-v video[data-n="${n}"]`); if (!v || v.src) return;
+    v.poster = v.dataset.poster; v.preload = 'auto'; v.src = v.dataset.src; v.load(); });
 }
 // Putar satu adegan. cek diulang terus selama menunggu server; lainnya berhenti di gambar terakhir.
 function putar(n, lalu) {
@@ -112,7 +129,7 @@ function masuk(p, langkah2) {
     nama ? ket() : u.focus(); }
   pasangPad(p, async pin => {
     if (!cekNama(nama)) { st('Isi dulu nama pengguna yang benar.', 1); return u?.focus(); }
-    st('Ippo sedang memeriksa kode…'); putar('cek');
+    st('Ippo sedang memeriksa kode…'); muatVideo(['cek', 'gong', 'salah']); siapkan(); putar('cek');
     try {
       const d = await panggil('masuk', { p_username: nama, p_pin: pin });
       setSesi(d.token, d.user); st('Kode benar!'); panel(false);
