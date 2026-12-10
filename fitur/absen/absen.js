@@ -10,7 +10,7 @@ import { muatCoba, kotakCoba } from './bukti.js';
 import { CAM, camHost, startCam, stopCam, ambilFoto, pasangFile, fotoKecil, faceSt, FMSG } from './kamera.js';
 
 const STEP = ['Belum', 'Kerja', 'Istirahat', 'Pulang'], JUDUL = { masuk: 'Absen masuk', istirahat: 'Istirahat', selesai: 'Selesai istirahat', pulang: 'Absen pulang' };
-const ASET = 'https://absen-vijaya.github.io/aset/';
+const ASET = 'https://absen-vijaya-aset.pages.dev/';
 let el = null, nav = {};
 const stepIdx = () => ({ belum: 0, kerja: 1, istirahat: 2, pulang: 3 }[A.day.state] || 0);
 const hariKerja = () => !A.set.hari || A.set.hari[(new Date(A.tgl + 'T00:00:00Z').getUTCDay() + 6) % 7] !== 0;
