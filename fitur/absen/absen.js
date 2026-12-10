@@ -216,6 +216,7 @@ async function kirimFoto(k) {
 async function doAbsen(k) {
   if (X.busy) return;
   if (A.tutup && k === 'masuk' && A.day.state === 'belum') return toast('Absen masuk ditolak\nWaktu absen hari ini sudah ditutup (lewat ' + A.set.auto + ').', 'err');
+  if (k === 'masuk' && A.set.buka && new Date(nowMs() + 252e5).toISOString().slice(11, 16) < A.set.buka) return toast('Absen masuk belum dibuka\nAbsen masuk baru bisa mulai pukul ' + A.set.buka + ' WIB.', 'info');   // jam buka diatur admin (Pengaturan)
   if (k === 'masuk' || k === 'pulang') {
     if (k === 'pulang' && X.selfieFor !== 'pulang') { X.selfieFor = 'pulang'; X.photo = null; gambar(); scrollSelfie(); return toast('Ambil selfie dulu\nFoto selfie diperlukan untuk absen pulang. Setelah itu tekan Absen Pulang lagi.', 'info'); }
     if (!X.photo) { toast('Selfie belum diambil\nAmbil foto selfie dulu, lalu tekan ' + (k === 'masuk' ? 'Absen Masuk' : 'Absen Pulang') + ' lagi.', 'err'); return scrollSelfie(); }
@@ -229,7 +230,7 @@ async function doAbsen(k) {
   try {
     if (k === 'masuk' || k === 'pulang') {
       X.busyMsg = 'Mencatat jam absen…'; gambar();
-      await call('absen_mulai', { p_aksi: k, p_req: X.req.id });   // jam tekan = jam absen (kirim foto lama tidak membuat terlambat)
+      await call('absen_mulai', { p_aksi: k, p_req: X.req.id, p_lat: pos.lat, p_lng: pos.lng });   // jam tekan = jam absen (kirim foto lama tidak membuat terlambat)
       X.busyMsg = 'Mengirim selfie…'; gambar();
       const f = await kirimFoto(k); p.foto = f.id; p.sig = f.sig; p.wajah = X.wajah === 'tanpa' ? 'tanpa' : 'ok';
     }
