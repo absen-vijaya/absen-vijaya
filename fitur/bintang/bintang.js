@@ -87,7 +87,7 @@ function btTone(m){
   return m.tidak?'err':m.telat?'late':'mute';
 }
 /* ===== Denah Bintang bergambar: ruangan per toko + tokoh per staff (gambar di GitHub aset/bintang) ===== */
-var BTA='https://absen-vijaya.github.io/aset/';
+var BTA='https://absen-vijaya-aset.pages.dev/';
 (function(){if(document.getElementById('btcss'))return;var st=document.createElement('style');st.id='btcss';st.textContent=
 '.btg{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 14px}.btg>.btr{flex:0 1 270px}'+
 '.btr{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}'+
