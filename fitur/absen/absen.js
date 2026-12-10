@@ -190,7 +190,7 @@ function klik(e) {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const k = b.dataset.act;
   if (k === 'camulang') { X.cam = { st: 'idle', msg: '' }; gambar(); return; }
-  if (k === 'photo') ambilFoto();
+  if (k === 'photo') { if (X.photo && X.cam.st !== 'file') { X.photo = null; X.photoK = ''; X.photoWarn = ''; gambar(); } else ambilFoto(); }   // Ambil Ulang: kembali ke kamera berbingkai (bukan kamera bawaan HP)
   else if (k === 'cancelselfie') { X.selfieFor = null; X.photo = null; stopCam(); gambar(); }
   else if (k === 'relok') refreshPos();
   else if (k === 'gk') nav.kodeSheet?.();
