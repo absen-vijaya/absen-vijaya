@@ -8,7 +8,7 @@ import * as FT from './foto.js';
 import * as BK from './bukti.js';
 import { merah, wajibMasuk, hbKelas, hbInfo, hbButuh } from '../../js/hb.js';
 
-const ASET = 'https://absen-vijaya.github.io/aset/';
+const ASET = 'https://absen-vijaya-aset.pages.dev/';
 let el = null, D = null, RK = 'semua', rkT = null;
 
 /* ---------- dipanggil kerangka aplikasi ---------- */
