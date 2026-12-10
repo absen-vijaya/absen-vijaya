@@ -5,7 +5,7 @@ import { $, toast, sambilMuat, call, panggil, setSesi, buka } from '../../js/int
 import { CONFIG } from '../../js/config.js';
 // Siapkan kode & gaya aplikasi di belakang layar, supaya setelah gong langsung tampil (tidak tertahan di gambar gong).
 let disiapkan = false;
-function siapkan() {
+function siapkanAplikasi() {
   if (disiapkan) return; disiapkan = true;
   import('../app/app.js').catch(() => { disiapkan = false; });
   document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', as: 'style', href: 'css/lama.css?v=' + CONFIG.VERSI }));
@@ -32,7 +32,7 @@ function isiVideo() {
   $('.lg-bg', root).style.backgroundImage = `url(video/sapa_${o}.jpg)`;
   putar('sapa');
   const v = $('.lg-v video[data-n="sapa"]', root); let lanjut = false;
-  const muat = () => { if (lanjut || arah !== o) return; lanjut = true; muatVideo(['cek', 'gong']); setTimeout(() => { muatVideo(['salah']); siapkan(); }, 1500); };
+  const muat = () => { if (lanjut || arah !== o) return; lanjut = true; muatVideo(['cek', 'gong']); setTimeout(() => { muatVideo(['salah']); siapkanAplikasi(); }, 1500); };
   v.addEventListener('canplaythrough', muat, { once: true }); setTimeout(muat, 2500);
 }
 function muatVideo(daftar) {
@@ -129,7 +129,7 @@ function masuk(p, langkah2) {
     nama ? ket() : u.focus(); }
   pasangPad(p, async pin => {
     if (!cekNama(nama)) { st('Isi dulu nama pengguna yang benar.', 1); return u?.focus(); }
-    st('Ippo sedang memeriksa kode…'); muatVideo(['cek', 'gong', 'salah']); siapkan(); putar('cek');
+    st('Ippo sedang memeriksa kode…'); muatVideo(['cek', 'gong', 'salah']); siapkanAplikasi(); putar('cek');
     try {
       const d = await panggil('masuk', { p_username: nama, p_pin: pin });
       setSesi(d.token, d.user); st('Kode benar!'); panel(false);
