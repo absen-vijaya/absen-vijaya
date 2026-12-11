@@ -2,6 +2,7 @@
 // Tiap menu = jalur sendiri di fitur/<menu>/, dimuat saat pertama dibuka. Menu yang belum dipindah menampilkan catatan.
 import { S, call, setSesi, buka, toast as toastInti } from '../../js/inti.js';
 import { $, $$, esc, svg, I, LOGO, A, nowMs, wib, toast, dlg, closeDlg, sibuk, openSheet, closeSheet, pasangJarum } from '../../js/ui.js';
+import { CONFIG } from '../../js/config.js';
 
 const PAGES = { bintang: { t: 'Bintang Kehadiran', ic: 'star', l: 'Bintang' }, absen: { t: 'Beranda Absen', ic: 'pin', l: 'Absen' }, riwayat: { t: 'Riwayat Presensi', ic: 'history', l: 'Riwayat' },
   rekap: { t: 'Rekap Admin', ic: 'users', l: 'Rekap' }, pengaturan: { t: 'Pengaturan Sistem', ic: 'sliders', l: 'Pengaturan' }, libur: { t: 'Jadwal Libur', ic: 'cal', l: 'Jadwal Libur' },
@@ -22,7 +23,7 @@ export function tampil(el, opsi) {
   <div class="whoami">${I('user', 18)}<span>Masuk sebagai</span><b>${esc(u.nama)}</b><span class="badge teal">${admin ? 'Admin' : 'Staff'}</span></div>
   <nav class="nav" aria-label="Menu utama"><div class="nav-in" id="navin"><div class="side-brand">${LOGO}<span>Absen Vijaya</span></div>${keys.map(k =>
     `<a href="#${k}" data-go="${k}">${I(PAGES[k].ic, 24)}<span>${PAGES[k].l}</span></a>`).join('')}</div></nav>
-  <div class="content" id="content">${keys.map(k => `<section class="page" id="p-${k}" hidden></section>`).join('')}</div></div>
+  <div class="content" id="content">${keys.map(k => `<section class="page" id="p-${k}" hidden></section>`).join('')}<p class="cap" style="text-align:center;opacity:.6;margin:20px 0 6px">Absen Vijaya versi ${esc(CONFIG.VERSI)}</p></div></div>
   <div id="sheetwrap" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
   <div id="dlgwrap" hidden><div id="dlg" role="dialog" aria-modal="true"></div></div>
   <div id="atoast" role="status" aria-live="polite"></div>`;
