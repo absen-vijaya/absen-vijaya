@@ -25,8 +25,8 @@ export function jadwalKartu(d, fld) {
   const jalan = menit != null && menit <= 5, isi = d.isi || { mb: 0, persen: 0 };
   return `<section class="card stack"><h2>${I('send', 18)}Telegram, Salinan, dan Arsip</h2>` +
     (jalan ? `<div class="note info">${svg('checkc', 18)}<span>Jadwal otomatis aktif (terakhir jalan ${esc(d.jadwal.slice(11))} WIB): pulang otomatis, pesan Telegram, salinan Sheet jam 21.00, arsip (Supabase menyimpan 6 bulan terakhir).</span></div>`
-      : `<div class="note err">${svg('warn', 18)}<span>${d.jadwal ? 'Jadwal otomatis berhenti sejak ' + esc(d.jadwal) + ' WIB.' : 'Jadwal otomatis belum dipasang.'} Pulang otomatis, Telegram, dan salinan tidak jalan. Di Apps Script "Absen Vijaya Foto", jalankan pasangJadwal sekali.</span></div>`) +
-    (d.tgSiap || !st.chatId ? '' : `<div class="note err">${svg('warn', 18)}<span>Token bot Telegram belum diisi di Script Properties (BOT_TOKEN) Apps Script "Absen Vijaya Foto", jadi pesan belum bisa terkirim.</span></div>`) +
+      : `<div class="note err">${svg('warn', 18)}<span>${d.jadwal ? 'Jadwal otomatis berhenti sejak ' + esc(d.jadwal) + ' WIB.' : 'Jadwal otomatis belum dipasang.'} Pulang otomatis dan Telegram tidak jalan. Di Supabase SQL Editor, jalankan lagi file 18_telegram_supabase.sql.</span></div>`) +
+    (d.tgSiap || !st.chatId ? '' : `<div class="note err">${svg('warn', 18)}<span>Token bot Telegram belum disimpan di Supabase, jadi pesan belum bisa terkirim. Simpan token lewat SQL Editor (perintah simpan token), lalu tunggu 1 menit.</span></div>`) +
     '<div class="two">' + fld('sLap', 'Jam ringkasan harian', 'laporan', st.laporan, 'WIB, 24 jam. Dikirim tiap hari kerja', 1) +
     fld('sLb', 'Jam info libur besok', 'liburBesok', st.liburBesok, 'WIB, 24 jam. Dikirim tiap hari, juga bila tidak ada yang libur', 1) +
     `<div class="fld"><label for="sChat">Chat ID admin</label><input id="sChat" type="text" inputmode="numeric" value="${esc(st.chatId)}" data-set="chatId" style="font-size:16px"><small>Kosong = Telegram belum dipakai</small></div></div>` +
