@@ -42,7 +42,7 @@ function getPosRaw(onProg) {
     if (!navigator.geolocation) return rej({ kode: 'GPS', pesan: 'Browser ini tidak mendukung lokasi. Coba buka lewat Chrome atau Safari.' });
     let best = null, lastErr = null, done = false, wid = null; const list = [], t0 = Date.now(); let tBaik = t0, t1, t2;
     const stop = () => { done = true; try { if (wid != null) navigator.geolocation.clearWatch(wid); } catch (x) { /* abaikan */ } clearTimeout(t1); clearTimeout(t2); };
-    const fin = () => { if (done) return; stop(); if (!best) return rej({ kode: 'GPS', pesan: gpsPesan(lastErr) });
+    const fin = () => { if (done) return; stop(); if (!best) return rej({ kode: 'GPS', pesan: gpsPesan(lastErr), izin: lastErr?.code === 1 });
       let sb = 0; list.forEach(c => { sb = Math.max(sb, hav(list[0].lat, list[0].lng, c.lat, c.lng)); });   // sebaran titik mentah (bahan cek fake GPS)
       res({ ...gabung(list, best), ns: list.length, sebar: Math.round(sb * 100) / 100 }); };
     wid = navigator.geolocation.watchPosition(p => {
@@ -52,7 +52,7 @@ function getPosRaw(onProg) {
       if (!best || c.acc <= best.acc) { if (!best || c.acc < best.acc) tBaik = Date.now(); best = c; }
       try { onProg?.(best); } catch (x) { /* abaikan */ }
       if (best.acc <= GPSB.baik || (list.length >= 4 && best.acc <= 60 && Date.now() - tBaik >= GPSB.stabil)) fin();
-    }, e => { lastErr = e; if (e && e.code === 1 && !done) { stop(); rej({ kode: 'GPS', pesan: gpsPesan(e) }); } }, { enableHighAccuracy: true, timeout: GPSB.maks, maximumAge: 0 });
+    }, e => { lastErr = e; if (e && e.code === 1 && !done) { stop(); rej({ kode: 'GPS', pesan: gpsPesan(e), izin: true }); } }, { enableHighAccuracy: true, timeout: GPSB.maks, maximumAge: 0 });
     t1 = setTimeout(() => { if (best && best.acc <= GPSB.cukup) fin(); }, GPSB.tunggu);
     t2 = setTimeout(fin, GPSB.maks);
   });
@@ -67,7 +67,7 @@ export function gpsProg(b) {
 }
 export async function refreshPos() {
   X.gps = { st: 'wait', msg: '' }; X.gambar();
-  try { X.pos = await getPos(gpsProg); X.gps = { st: 'ok', msg: '' }; } catch (e) { X.gps = { st: 'err', msg: e.pesan }; lapor('GPS: ' + e.pesan); }
+  try { X.pos = await getPos(gpsProg); X.gps = { st: 'ok', msg: '' }; } catch (e) { X.gps = { st: 'err', msg: e.pesan, izin: !!e.izin }; lapor('GPS: ' + e.pesan); }
   X.gambar();
 }
 

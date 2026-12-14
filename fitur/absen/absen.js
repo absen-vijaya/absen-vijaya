@@ -8,6 +8,7 @@ import { X, lapor } from './keadaan.js';
 import { locInfo, getPos, gpsProg, refreshPos, mountMap, lepasPeta } from './lokasi.js';
 import { muatCoba, kotakCoba } from './bukti.js';
 import { CAM, camHost, startCam, stopCam, ambilFoto, pasangFile, fotoKecil, faceSt, FMSG } from './kamera.js';
+import { izinHtml } from './izin.js';
 
 const STEP = ['Belum', 'Kerja', 'Istirahat', 'Pulang'], JUDUL = { masuk: 'Absen masuk', istirahat: 'Istirahat', selesai: 'Selesai istirahat', pulang: 'Absen pulang' };
 const ASET = 'https://absen-vijaya-aset.pages.dev/';
@@ -102,7 +103,7 @@ function selfieMode() {
 function selfieCard() {
   const m = selfieMode(); if (!m) return '';
   const pul = m === 'pulang', ph = !!X.photo, fs = faceSt();
-  let note = X.cam.st === 'file' && X.cam.msg && !ph ? '<p class="cap warnc">' + esc(X.cam.msg) + '</p>' : '';
+  let note = X.cam.st === 'file' && X.cam.msg && !ph ? '<p class="cap warnc">' + esc(X.cam.msg) + '</p>' + (X.cam.izin ? izinHtml('kamera') : '') : '';
   if (ph && X.photoWarn) note += '<p class="cap warnc">' + esc(X.photoWarn) + '</p>';
   if (!ph) note += '<p class="cap warnc">Lepas helm, masker, dan topi. Pasang wajah di dalam bingkai sampai garisnya hijau, lalu tekan Ambil Foto.</p>';
   const ulang = X.cam.ulang && X.cam.st === 'file' && !ph;
@@ -152,7 +153,7 @@ function areaBox() {
   const L1 = locInfo(), box = (out, ico, b, s) => '<div class="areabox' + (out ? ' out' : '') + '"><div class="ico">' + ico + '</div><div><b>' + b + '</b><small>' + s + '</small></div></div>';
   if (!A.toko.length) return box(1, svg('warn', 20), 'Belum ada toko aktif', 'Admin perlu mengaktifkan minimal satu toko.');
   if (X.gps.st === 'wait' && !X.pos) return box(0, '<span class="spin"></span>', 'Mengambil lokasi…', X.gps.prog ? 'Mencari sinyal yang lebih akurat (±' + X.gps.prog + ' m). Mohon tunggu.' + (X.gps.prog > 60 ? ' Dekati jendela atau tempat terbuka.' : '') : 'Mohon tunggu sebentar. Izinkan lokasi bila diminta.');
-  if (X.gps.st === 'err' && !X.pos) return box(1, svg('warn', 20), 'Lokasi belum terbaca', esc(X.gps.msg));
+  if (X.gps.st === 'err' && !X.pos) return box(1, svg('warn', 20), 'Lokasi belum terbaca', esc(X.gps.msg)) + (X.gps.izin ? izinHtml('lokasi') : '');
   if (!L1) return box(0, svg('pin', 20), 'Lokasi belum diambil', 'Tekan Perbarui lokasi.');
   const out = !L1.inside;
   return box(out, svg(out ? 'warn' : 'checkc', 20), (out ? 'Di Luar Area · ' : 'Di Area · ') + esc(L1.st.n),
@@ -189,6 +190,7 @@ function gambar() {
 function klik(e) {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const k = b.dataset.act;
+  if (k === 'izinulang') { location.reload(); return; }
   if (k === 'camulang') { X.cam = { st: 'idle', msg: '' }; gambar(); return; }
   if (k === 'photo') { if (X.photo && X.cam.st !== 'file') { X.photo = null; X.photoK = ''; X.photoWarn = ''; gambar(); } else ambilFoto(); }   // Ambil Ulang: kembali ke kamera berbingkai (bukan kamera bawaan HP)
   else if (k === 'cancelselfie') { X.selfieFor = null; X.photo = null; stopCam(); gambar(); }
@@ -225,7 +227,7 @@ async function doAbsen(k) {
   if (!X.req || X.req.k !== k || X.req.photo !== X.photo) X.req = { k, id: uuid(), photo: X.photo };   // foto baru = permintaan baru
   let pos;
   try { pos = X.pos && Date.now() - X.pos.ts < 20000 && X.pos.acc <= 40 ? X.pos : await getPos(gpsProg); X.pos = pos; X.gps = { st: 'ok', msg: '' }; }
-  catch (e) { X.busy = null; X.gps = { st: 'err', msg: e.pesan }; gambar(); toast('Lokasi belum terbaca\n' + e.pesan, 'err'); lapor('GPS: ' + e.pesan, k); return; }
+  catch (e) { X.busy = null; X.gps = { st: 'err', msg: e.pesan, izin: !!e.izin }; gambar(); toast('Lokasi belum terbaca\n' + e.pesan, 'err'); lapor('GPS: ' + e.pesan, k); return; }
   const p = { aksi: k, req: X.req.id, lat: pos.lat, lng: pos.lng, acc: pos.acc, dev: devId(), ns: pos.ns || 0, sebar: pos.sebar == null ? -1 : pos.sebar };
   try {
     if (k === 'masuk' || k === 'pulang') {
