@@ -90,6 +90,7 @@ function gambar() {
     (f.length ? '<div class="grid2">' + f.map(orang).join('') + '</div>' : '<div class="empty">Tidak ada staff pada filter ini.</div>');
   pasangMaskot();
 }
+const SBB = { sinyal: 'sinyal putus', server: 'sistem sedang ramai', kamera: 'kamera ditolak', wajah: 'cek wajah gagal', lokasi: 'lokasi belum terbaca', lain: 'gagal' };
 function orang(x) {
   const badge = x.state === 'libur' ? '<span class="badge warn">Libur Hari Ini</span>' : x.state === 'belum' ? '<span class="badge">Belum Absen</span>' : (x.late ? `<span class="badge err">Terlambat ${x.lateMin} menit</span>` : `<span class="badge ok">${x.maaf ? 'Telat Dimaafkan' : 'Tepat Waktu'}</span>`);
   const cek = x.cek && x.cek.length, over = x.lamaIst > D.batas;
@@ -97,7 +98,8 @@ function orang(x) {
   if (x.state === 'istirahat') st = `<span class="badge ${over ? 'err' : 'info'}">${over ? 'Melebihi Batas · ' + x.lamaIst + ' menit' : 'Istirahat'}</span>`;
   else if (x.state === 'pulang') st = `<span class="badge ${x.auto ? 'warn' : 'mute'}">${x.auto ? 'Pulang Otomatis' : 'Sudah Pulang ' + esc(x.pulang)}</span>`;
   const ini = esc(x.n.split(' ').map(w => w.charAt(0)).join('').slice(0, 2));
-  return `<div class="person"><div class="top"><div class="who"><div class="ini">${ini}</div><div style="min-width:0"><b>${esc(x.n)}</b><small class="mono">${x.masuk ? 'Masuk ' + esc(x.masuk) + ' WIB' + (x.ist ? ' · istirahat ' + esc(x.ist) : '') : (x.libur ? 'Libur, tidak perlu absen' : 'Belum ada catatan')}</small></div></div><div class="badges">${badge}${cek ? `<span class="badge warn">${svg('warn', 14)}Perlu dicek</span>` : ''}</div></div>` +
+  return `<div class="person"><div class="top"><div class="who"><div class="ini">${ini}</div><div style="min-width:0"><b>${esc(x.n)}</b><small class="mono">${x.masuk ? 'Masuk ' + esc(x.masuk) + ' WIB' + (x.ist ? ' · istirahat ' + esc(x.ist) : '') : (x.libur ? 'Libur, tidak perlu absen' : 'Belum ada catatan')}</small></div></div><div class="badges">${badge}${x.state === 'belum' && x.coba ? `<span class="badge warn">${svg('warn', 14)}Sudah mencoba</span>` : ''}${cek ? `<span class="badge warn">${svg('warn', 14)}Perlu dicek</span>` : ''}</div></div>` +
+    (x.state === 'belum' && x.coba ? `<ul class="ftwhy"><li>${svg('warn', 15)}<span>Sudah mencoba ${x.coba.n}x, belum berhasil · terakhir ${esc(x.coba.jam)} (${esc(SBB[x.coba.jenis] || 'gagal')})</span></li></ul>` : '') +
     (cek ? '<ul class="ftwhy">' + x.cek.map(t => `<li>${svg('warn', 15)}<span>${esc(t)}</span></li>`).join('') + '</ul>' : '') +
     (x.masuk ? `<div class="meta"><span style="display:flex;align-items:center;gap:5px;color:${x.luar ? 'var(--warn)' : 'var(--fg-dim)'}">${svg('pin', 14)}${x.kor ? 'Koreksi Admin' : (x.luar ? 'Di Luar Area' : 'Di Area') + ' · ' + esc(x.toko || '-') + (x.jarak != null ? ' · ' + x.jarak + ' m' : '')}</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${st}${x.kor ? '' : `<span style="display:flex;align-items:center;gap:4px;color:var(--ok)">${svg('camera', 14)}Selfie Tersimpan</span>`}</span></div>` : '') + '</div>';
 }
