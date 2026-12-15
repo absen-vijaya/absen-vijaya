@@ -90,7 +90,7 @@ function gambar() {
     (f.length ? '<div class="grid2">' + f.map(orang).join('') + '</div>' : '<div class="empty">Tidak ada staff pada filter ini.</div>');
   pasangMaskot();
 }
-const SBB = { sinyal: 'sinyal putus', server: 'sistem sedang ramai', kamera: 'kamera ditolak', wajah: 'cek wajah gagal', lokasi: 'lokasi belum terbaca', lain: 'gagal' };
+const SBB = { sinyal: 'sinyal putus', server: 'sistem sedang ramai', kamera: 'kamera ditolak', wajah: 'cek wajah gagal', siap: 'pemeriksa wajah belum siap (sinyal lemah)', nol: 'wajah tak terlihat', gelap: 'terlalu gelap', tutup: 'wajah tertutup', posisi: 'posisi wajah belum pas', lokasi: 'lokasi belum terbaca', lain: 'gagal' };
 function orang(x) {
   const badge = x.state === 'libur' ? '<span class="badge warn">Libur Hari Ini</span>' : x.state === 'belum' ? '<span class="badge">Belum Absen</span>' : (x.late ? `<span class="badge err">Terlambat ${x.lateMin} menit</span>` : `<span class="badge ok">${x.maaf ? 'Telat Dimaafkan' : 'Tepat Waktu'}</span>`);
   const cek = x.cek && x.cek.length, over = x.lamaIst > D.batas;

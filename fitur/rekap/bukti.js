@@ -5,7 +5,7 @@ import { esc, svg, A, ymdAdd, toast, dlg } from '../../js/ui.js';
 import { R, tabs, fmtTgl, BLNP, tp, pgSk, skNav, SK_N } from './bersama.js';
 
 const B = { data: null, tgl: '', err: '', f: 'perlu' };
-const SEBAB = { sinyal: 'sinyal putus', server: 'sistem sedang ramai', kamera: 'kamera ditolak', wajah: 'cek wajah gagal', lokasi: 'lokasi belum terbaca', lain: 'gagal' };
+const SEBAB = { sinyal: 'sinyal putus', server: 'sistem sedang ramai', kamera: 'kamera ditolak', wajah: 'cek wajah gagal', siap: 'pemeriksa wajah belum siap (sinyal lemah)', nol: 'wajah tak terlihat', gelap: 'terlalu gelap', tutup: 'wajah tertutup', posisi: 'posisi wajah belum pas', lokasi: 'lokasi belum terbaca', lain: 'gagal' };
 let el = null, lihat = null, jmlT = 0;
 export const pasang = (e, fnLihat) => { el = e; lihat = fnLihat; };
 export function buka() { gambar(); muat(); }
@@ -32,7 +32,7 @@ export async function muat(tgl) {
 const waktu = s => { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/); return m ? tp(m[1]).d + ' ' + BLNP[tp(m[1]).m - 1] + ' ' + m[2] : ''; };
 function kartu(r) {
   const km = m => m < 1000 ? m + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
-  const gagal = (r.gagal || []).map(g => g.jam + ' ' + SEBAB[g.jenis] + ' (' + (g.jarak == null ? 'tanpa lokasi' : km(g.jarak) + ' dari ' + g.tk) + ')' + (g.awal ? ' · terlalu awal' : '')).join(' · ');
+  const gagal = (r.gagal || []).map(g => g.jam + ' ' + (SEBAB[g.jenis] || 'gagal') + ' (' + (g.jarak == null ? 'tanpa lokasi' : km(g.jarak) + ' dari ' + g.tk) + ')' + (g.awal ? ' · terlalu awal' : '')).join(' · ');
   const curiga = (r.gagal || []).length && !(r.gagal || []).some(g => g.jarak != null && g.jarak <= 300 && !g.awal);
   return `<article class="person"><div class="top"><div style="min-width:0"><b style="font-size:16px">${esc(r.n)}${r.toko ? ' · ' + esc(r.toko) : ''}</b>` +
     `<small class="dim" style="display:block;font-size:14px">Mencoba <b>${esc(r.mencoba)}</b> · masuk <b>${esc(r.masuk)}</b> · jadwal ${esc(r.jadwal)}</small></div>` +
