@@ -6,10 +6,13 @@ import { esc, svg, I, toast, sibuk, dlg } from '../../js/ui.js';
 import { P, ambil, gambarUlang } from './pengaturan.js';
 
 const NAMA = { TELEGRAM: 'Pesan Telegram', SALINAN_SHEET: 'Salinan Google Sheet', ARSIP: 'Arsip', JADWAL: 'Jadwal otomatis', TANGGAL_MERAH: 'Tanggal merah', PINDAH_DATA: 'Pindah data' };
+// Pesan teknis (alamat server, kode error jaringan) diganti kalimat sehari-hari; pesan lain tampil apa adanya (1.8.11).
+const ketMudah = k => /address unavailable|timed? ?out|dns|network|fetch|unavailable|connection|ECONN|socket/i.test(k || '')
+  ? 'Server sempat tidak terjangkau sebentar (gangguan jaringan). Jadwal mencoba lagi sendiri di putaran berikutnya.' : (k || '');
 // Semua kegagalan proses otomatis (7 hari terakhir) tampil di sini, tidak ada yang gagal diam-diam.
 function masalahKartu(d) {
   const t = d.tunda && d.tunda.siap === false ? `<div class="note err">${svg('warn', 18)}<span><b>Arsip ${esc(d.tunda.bulan)} tertunda.</b> Penyebab: ${esc(d.tunda.sebab)}. Cara memperbaiki: buka menu Gaji, pilih periode itu, tekan "Tandai sudah dibayar".</span></div>` : '';
-  const m = (d.masalah || []).map(a => `<div class="note err">${svg('warn', 18)}<span><b>${esc(NAMA[a.aksi] || a.aksi)} gagal</b> · ${esc(a.waktu)} WIB<br>${esc(a.ket || '')}</span></div>`).join('');
+  const m = (d.masalah || []).map(a => `<div class="note err">${svg('warn', 18)}<span style="min-width:0;overflow-wrap:anywhere"><b>${esc(NAMA[a.aksi] || a.aksi)} gagal</b> · ${esc(a.waktu)} WIB<br>${esc(ketMudah(a.ket))}</span></div>`).join('');
   return `<div><span class="eyebrow">Masalah sistem (7 hari terakhir)</span>${t || m ? '<div class="stack" style="gap:6px;margin-top:8px">' + t + m + '</div>' : `<div class="note info" style="margin-top:8px">${svg('checkc', 18)}<span>Tidak ada masalah. Semua proses otomatis berjalan normal.</span></div>`}</div>`;
 }
 // Tombol arsip manual: hanya menyala bila syarat terpenuhi (lewat 6 bulan + gaji bulan itu sudah dibayar).
