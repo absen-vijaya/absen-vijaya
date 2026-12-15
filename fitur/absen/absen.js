@@ -7,7 +7,7 @@ import { merah, wajibMasuk, hbChip, hbKelas, hbJenis, hbButuh } from '../../js/h
 import { X, lapor } from './keadaan.js';
 import { locInfo, getPos, gpsProg, refreshPos, mountMap, lepasPeta } from './lokasi.js';
 import { muatCoba, kotakCoba } from './bukti.js';
-import { CAM, camHost, startCam, stopCam, ambilFoto, pasangFile, fotoKecil, faceSt, FMSG } from './kamera.js';
+import { CAM, camHost, startCam, stopCam, ambilFoto, pasangFile, fotoKecil, faceSt, FMSG, faceLoad, tipHtml } from './kamera.js';
 import { izinHtml } from './izin.js';
 
 const STEP = ['Belum', 'Kerja', 'Istirahat', 'Pulang'], JUDUL = { masuk: 'Absen masuk', istirahat: 'Istirahat', selesai: 'Selesai istirahat', pulang: 'Absen pulang' };
@@ -29,7 +29,7 @@ const skBeranda = () => '<span class="sr">Memuat…</span><div id="btPromo">' + 
 export async function buka(e, n) {
   el = e; nav = n; X.gambar = gambar;
   if (!$('#selfieFile')) document.body.insertAdjacentHTML('beforeend', '<input type="file" id="selfieFile" accept="image/*" capture="user" hidden>');
-  pasangFile();
+  pasangFile(); faceLoad();   // pemeriksa wajah disiapkan sejak menu dibuka (1.8.10)
   if (!A.tgl) { el.innerHTML = skBeranda(); try { await muat(); } catch (x) { return gagalMuat(x); } }
   else if (Date.now() - A.lastLoad > 15000) muat().then(gambar, () => {});
   gambar();
@@ -105,7 +105,7 @@ function selfieCard() {
   const pul = m === 'pulang', ph = !!X.photo, fs = faceSt();
   let note = X.cam.st === 'file' && X.cam.msg && !ph ? '<p class="cap warnc">' + esc(X.cam.msg) + '</p>' + (X.cam.izin ? izinHtml('kamera') : '') : '';
   if (ph && X.photoWarn) note += '<p class="cap warnc">' + esc(X.photoWarn) + '</p>';
-  if (!ph) note += '<p class="cap warnc">Lepas helm, masker, dan topi. Pasang wajah di dalam bingkai sampai garisnya hijau, lalu tekan Ambil Foto.</p>';
+  if (!ph) note += '<div id="wtip">' + tipHtml() + '</div><p class="cap warnc">Lepas helm, masker, dan topi. Pasang wajah di dalam bingkai sampai garisnya hijau, lalu tekan Ambil Foto.</p>';
   const ulang = X.cam.ulang && X.cam.st === 'file' && !ph;
   return '<section class="card" id="selfie"><div class="row"><h2>' + I('camera', 18) + 'Selfie Absen ' + (pul ? 'Pulang' : 'Masuk') + '</h2><span class="badge">Dikompres otomatis</span></div>' +
     '<div class="finder' + (ph ? ' shot' : (fs === 'ok' ? ' fok' : (fs ? ' fbad' : ''))) + '"><div id="camslot"></div>' + (ph ? '<img class="shotimg" alt="Hasil selfie" src="' + X.photo + '">' : '') +
@@ -193,7 +193,7 @@ function klik(e) {
   if (k === 'izinulang') { location.reload(); return; }
   if (k === 'camulang') { X.cam = { st: 'idle', msg: '' }; gambar(); return; }
   if (k === 'photo') { if (X.photo && X.cam.st !== 'file') { X.photo = null; X.photoK = ''; X.photoWarn = ''; gambar(); } else ambilFoto(); }   // Ambil Ulang: kembali ke kamera berbingkai (bukan kamera bawaan HP)
-  else if (k === 'cancelselfie') { X.selfieFor = null; X.photo = null; stopCam(); gambar(); }
+  else if (k === 'cancelselfie') { X.selfieFor = null; X.photo = null; X.wtip = null; stopCam(); gambar(); }
   else if (k === 'relok') refreshPos();
   else if (k === 'gk') nav.kodeSheet?.();
   else if (k === 'kelibur') nav.go?.('libur');
