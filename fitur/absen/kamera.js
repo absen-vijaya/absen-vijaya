@@ -15,9 +15,10 @@ const MPSRC = ['https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', '
 const MPMODEL = ['https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task'];
 export const FTIP = { utuh: 'Wajah harus terlihat utuh di dalam kotak foto, dari dahi sampai dagu. Jauhkan HP sedikit atau turunkan kamera, lalu coba lagi.', tangan: 'Ada tangan di depan wajah. Turunkan tangan sampai wajah terlihat jelas, lalu coba lagi.', nol: 'Kamera belum menemukan wajah. Hadapkan wajah lurus ke kamera, jangan tertutup tangan atau rambut.', jauh: 'Wajah terlalu kecil di layar. Dekatkan HP sampai wajah memenuhi bingkai kepala.', tengah: 'Wajah keluar dari bingkai. Geser HP sampai wajah pas di tengah bingkai kepala.', masker: 'Mulut atau hidung tertutup. Lepas masker atau penutup wajah, dan jauhkan tangan dari wajah, lalu coba lagi.', helm: 'Dahi tertutup. Lepas helm, topi, atau kupluk. Kalau berponi, sibakkan sedikit sampai dahi terlihat.', gelap: 'Cahaya kurang atau wajah membelakangi lampu. Pindah ke tempat lebih terang dan hadapkan wajah ke arah cahaya.', tahan: 'Tahan posisi sebentar sampai garis bingkai hijau, lalu tekan Ambil Foto lagi.' };
 // Petunjuk lanjutan bila gagal dengan sebab yang sama 2x atau lebih (cara yang sama jangan diulang).
-const FTIP2 = { nol: 'Bersihkan kaca kamera depan, pegang HP setinggi wajah (jangan dari bawah), dan jangan membelakangi lampu atau jendela.', gelap: 'Nyalakan lampu atau pindah ke dekat pintu/jendela. Cahaya harus di DEPAN wajah, bukan di belakang kepala.', masker: 'Lepas masker sepenuhnya (jangan hanya diturunkan ke dagu) dan jauhkan tangan atau HP dari mulut.', helm: 'Lepas helm, topi, kupluk, atau tudung jaket. Sibakkan poni sampai alis dan dahi terlihat.', tangan: 'Pegang HP dengan satu tangan dari bawah, jari jangan masuk ke depan kamera.', utuh: 'Luruskan tangan, jauhkan HP sedikit sampai dahi dan dagu masuk bingkai.', jauh: 'Dekatkan HP kira-kira satu jengkal lagi.', tengah: 'Lihat layar, geser HP sampai wajah pas di tengah garis kepala.', siap: 'Sinyal lemah membuat file pemeriksa lama terunduh. Tunggu sebentar; kalau lewat 15 detik, tekan Ambil Foto lagi: foto tetap diterima dan dicek admin.' };
+const FTIP2 = { nol: 'Bersihkan kaca kamera depan, pegang HP setinggi wajah (jangan dari bawah), dan jangan membelakangi lampu atau jendela.', gelap: 'Nyalakan lampu atau pindah ke dekat pintu/jendela. Cahaya harus di DEPAN wajah, bukan di belakang kepala.', masker: 'Lepas masker sepenuhnya (jangan hanya diturunkan ke dagu) dan jauhkan tangan atau HP dari mulut.', helm: 'Lepas helm, topi, kupluk, atau tudung jaket. Sibakkan poni sampai alis dan dahi terlihat.', tangan: 'Pegang HP dengan satu tangan dari bawah, jari jangan masuk ke depan kamera.', utuh: 'Luruskan tangan, jauhkan HP sedikit sampai dahi dan dagu masuk bingkai.', jauh: 'Dekatkan HP kira-kira satu jengkal lagi.', tengah: 'Lihat layar, geser HP sampai wajah pas di tengah garis kepala.', hitam: 'Tutup aplikasi lain yang memakai kamera (WhatsApp, kamera, video call), lalu buka ulang Absen. Kalau tetap hitam: hubungi admin supaya absenmu dicatat manual.', siap: 'Sinyal lemah membuat file pemeriksa lama terunduh. Tunggu sebentar; kalau lewat 15 detik, tekan Ambil Foto lagi: foto tetap diterima dan dicek admin.' };
+FTIP.hitam = 'Kamera belum menyala sempurna. Tunggu 2 detik sampai wajahmu terlihat jelas di layar, jangan tutup lensa kamera, lalu tekan Ambil Foto lagi.';
 FTIP.siap = 'Pemeriksa wajah sedang diunduh (sekali saja, besok tidak perlu lagi). Jangan tekan tombol berulang, tunggu sebentar.';
-export const FMSG = { utuh: 'Wajah belum utuh, mundurkan HP sampai dagu terlihat', tangan: 'Tangan menutupi wajah', nol: 'Wajah belum terlihat', jauh: 'Dekatkan wajah ke kamera', tengah: 'Pasang wajah di tengah bingkai', masker: 'Mulut tertutup, lepas masker atau tangan', helm: 'Lepas helm atau topi dulu', gelap: 'Cari tempat lebih terang', tahan: 'Tahan posisi sebentar', siap: 'Pemeriksa wajah belum siap', ok: 'Wajah terlihat, silakan foto' };
+export const FMSG = { utuh: 'Wajah belum utuh, mundurkan HP sampai dagu terlihat', tangan: 'Tangan menutupi wajah', nol: 'Wajah belum terlihat', jauh: 'Dekatkan wajah ke kamera', tengah: 'Pasang wajah di tengah bingkai', masker: 'Mulut tertutup, lepas masker atau tangan', helm: 'Lepas helm atau topi dulu', gelap: 'Cari tempat lebih terang', tahan: 'Tahan posisi sebentar', siap: 'Pemeriksa wajah belum siap', hitam: 'Foto masih hitam', ok: 'Wajah terlihat, silakan foto' };
 export const faceSt = () => FACE.st;
 export const faceGagal = () => FACE.gagal;
 
@@ -64,12 +65,19 @@ export function stopCam() {
   if (X.cam.st === 'live' || X.cam.st === 'wait') X.cam = { st: 'idle', msg: '' };
 }
 // Foto hitam (kamera belum benar-benar menyala): rata-rata terang gambar kecil hampir nol.
+// Foto hitam/nyaris hitam (rata-rata terang < 25 dari 255, atau gelap & rata tanpa gambar) SELALU ditolak, di semua jalan (1.8.12).
 function hitam(src) {
-  try { const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, 24, 24);
-    const d = g.getImageData(0, 0, 24, 24).data; let t = 0; for (let i = 0; i < d.length; i += 4) t += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; return t / (d.length / 4) < 12; }
+  try { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, 32, 32);
+    const d = g.getImageData(0, 0, 32, 32).data, n = d.length / 4; let t = 0, q = 0;
+    for (let i = 0; i < d.length; i += 4) { const y = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; t += y; q += y * y; }
+    const m = t / n, sd = Math.sqrt(Math.max(0, q / n - m * m)); return m < 25 || (m < 45 && sd < 6); }
   catch (e) { return false; }
 }
-function tolakHitam() { toast('Foto masih hitam\nKamera belum menyala sempurna. Tunggu 2 detik sampai wajah terlihat di layar, lalu tekan Ambil Foto lagi.', 'err'); lapor('Foto hitam ditolak (kamera belum menyala)'); }
+function tolakHitam() {
+  tipSet('hitam'); const n = X.wtip.n;
+  toast(n >= BATAS.ulang ? 'Kamera masih hitam\nHubungi admin supaya absenmu dicatat manual.' : 'Foto masih hitam\nLihat petunjuk di bawah kamera.', 'err');
+  lapor('Foto hitam ditolak (kamera hitam' + (n >= BATAS.ulang ? ', ' + n + 'x, minta bantuan admin' : '') + ')');
+}
 function toJpeg(src, w, h) {
   const k = Math.min(1, 640 / Math.max(w, h)), c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
@@ -114,7 +122,7 @@ export async function ambilFoto() {
   if (!(X.cam.st === 'live' && CAM.video?.videoWidth)) { faceLoad(); $('#selfieFile').click(); return; }   // kamera langsung tidak bisa: kamera bawaan HP
   if (FACE.ambil) return;
   if (hitam(CAM.video)) return tolakHitam();
-  const v = CAM.video, jadi = w => { X.wajah = w; X.wtip = null; FACE.ulang = {}; fotoSiap(toJpeg(v, v.videoWidth, v.videoHeight)); };
+  const v = CAM.video, jadi = w => { if (hitam(v)) return tolakHitam(); X.wajah = w; X.wtip = null; FACE.ulang = {}; fotoSiap(toJpeg(v, v.videoWidth, v.videoHeight)); };
   if (!FACE.lm) return lewatWajah() ? jadi('tanpa') : belumSiap('kamera langsung');   // pemeriksa tidak siap terlalu lama: tetap boleh, ditandai
   let st = ''; try { st = faceCek(v, v.videoWidth, v.videoHeight); } catch (e) { /* dianggap belum terlihat */ }
   if (st === 'ok' && FACE.okRun < BATAS.okBeruntun) {   // "tahan posisi": tunggu sendiri maks 2 dtk, tidak dihitung gagal
@@ -140,10 +148,11 @@ export function pasangFile() {
         if (!(im.naturalWidth >= 100 && im.naturalHeight >= 100)) throw new Error('ukuran foto ' + im.naturalWidth + 'x' + im.naturalHeight);
         const k = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
         cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k)); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        if (hitam(cv)) { tolakHitam(); URL.revokeObjectURL(url); return; }
         let st = 'ok', pgl = false;
         if (FACE.lm) { try { st = faceCek(cv, cv.width, cv.height, true); } catch (x) { pgl = true; st = 'ok'; lapor('Pemeriksa wajah error (foto diterima, ditandai): ' + (x?.message || x)); } }
         if (!FACE.lm && !lewatWajah()) st = 'siap';
-        const jadi = w => { X.wajah = w; X.wtip = null; FACE.ulang = {}; fotoSiap(toJpeg(cv, cv.width, cv.height)); };
+        const jadi = w => { if (hitam(cv)) return tolakHitam(); X.wajah = w; X.wtip = null; FACE.ulang = {}; fotoSiap(toJpeg(cv, cv.width, cv.height)); };
         if (st === 'siap') belumSiap('kamera bawaan');
         else if (st !== 'ok') { if (tolakWajah(st, ' (kamera bawaan)')) jadi('tanpa'); }
         else jadi(FACE.lm && !pgl ? 'ok' : 'tanpa');
