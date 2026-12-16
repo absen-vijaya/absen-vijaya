@@ -87,11 +87,22 @@ function toJpeg(src, w, h) {
   return u;
 }
 // Gambar kecil (±200px) untuk Cek Foto, dibuat di HP. Gagal / lebih dari 3 detik = '' (server pakai foto asli).
+// Gambar kecil (±200 px) untuk pratinjau Rekap > Foto. 1.8.13: di sebagian HP hasilnya hitam padahal foto asli bagus,
+// jadi tunggu gambar benar-benar siap (decode), cek hitam, coba sekali lagi; tetap hitam = tidak dikirim ('' → pratinjau pakai foto asli).
 export function fotoKecil(u) {
   return new Promise(ok => {
-    const im = new Image(), t = setTimeout(() => ok(''), 3000);
-    im.onload = () => { try { const k = Math.min(1, 200 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); clearTimeout(t); ok(c.toDataURL('image/jpeg', 0.7).split(',')[1] || ''); } catch (e) { clearTimeout(t); ok(''); } };
-    im.onerror = () => { clearTimeout(t); ok(''); }; im.src = u;
+    const im = new Image(), t = setTimeout(() => ok(''), 4000), selesai = v => { clearTimeout(t); ok(v); };
+    const gambar = () => { const k = Math.min(1, 200 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; };
+    im.onload = async () => {
+      try {
+        try { await im.decode?.(); } catch (e) { /* lanjut */ }
+        let c = gambar();
+        if (hitam(c) && !hitam(im)) { await new Promise(r => setTimeout(r, 300)); c = gambar(); }
+        selesai(hitam(c) && !hitam(im) ? '' : (c.toDataURL('image/jpeg', 0.7).split(',')[1] || ''));
+      } catch (e) { selesai(''); }
+    };
+    im.onerror = () => selesai(''); im.src = u;
   });
 }
 function fotoSiap(u) {
