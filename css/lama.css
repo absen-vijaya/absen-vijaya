@@ -1079,3 +1079,10 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 
 /* 1.6.3: layar lebar (>=1024px): baris kepala tidak ikut melar saat isi menu pendek, jadi isi selalu mulai di atas (aturan skelcss aplikasi lama) */
 @media (min-width:1024px){#app{grid-template-rows:auto 1fr;align-content:start}}
+
+/* ===== 1.8.16: iPad dibuka dari IKON LAYAR UTAMA — iPad memberi efek buram di bawah jam & tanggal yang meluber ke logo & judul.
+   Khusus mode ikon di tablet: bilah atas diberi ruang 22px di atas (latar kaca ikut memanjang), isi bilah turun keluar dari area buram.
+   Safari biasa, HP, dan laptop/PC tidak berubah. Kaca, titik kedip, warna, isi tetap sama. ===== */
+@media (display-mode:standalone) and (pointer:coarse) and (min-width:640px){
+  .topbar{padding-top:22px;height:calc(var(--top-h) + 22px)}
+}
