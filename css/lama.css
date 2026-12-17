@@ -1086,3 +1086,14 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 @media (display-mode:standalone) and (pointer:coarse) and (min-width:640px){
   .topbar{padding-top:22px;height:calc(var(--top-h) + 22px)}
 }
+
+/* ===== 1.8.17: laptop/PC (>=1024px): logo + "Absen Vijaya" di menu samping sejajar dengan judul bilah atas.
+   Kotak logo dibuat setinggi bilah atas (--top-h) dan isinya di tengah, menu samping tidak lagi diberi jarak 20px di atas.
+   iPad mode ikon (1.8.16, bilah atas +22px) ikut diberi +22px supaya tetap sejajar. HP tidak berubah. ===== */
+@media (min-width:1024px){
+  .nav{padding-top:0}
+  .nav .side-brand{height:var(--top-h);padding:0 10px;margin-bottom:12px;box-sizing:border-box}
+}
+@media (display-mode:standalone) and (pointer:coarse) and (min-width:1024px){
+  .nav .side-brand{padding-top:22px;height:calc(var(--top-h) + 22px)}
+}
