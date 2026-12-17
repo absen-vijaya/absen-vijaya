@@ -1040,6 +1040,9 @@ button.loading .spin{margin-right:6px}
 
 /* ===== iPhone: layar tidak memperbesar sendiri saat kolom isian diketuk (tulisan isian minimal 16px) ===== */
 input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1em)}
+/* 1.8.15: di HP & iPad (layar sentuh) aturan 16px menang atas aturan lain (mis. .sel 15px pilihan bulan Gaji), karena iPad ikut memperbesar layar sendiri
+   saat kolom < 16px diketuk, lalu bagian atas & kanan halaman terpotong. Laptop/PC (mouse) tidak berubah. */
+@media (pointer:coarse){input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1em)!important}}
 /* ===== Selfie: bingkai kepala + warna sesuai hasil cek wajah ===== */
 #selfie .finder{height:260px}
 #selfie .fhead{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:92%;width:auto;fill:none;stroke:rgba(255,255,255,.9);stroke-width:3;stroke-dasharray:9 7;filter:drop-shadow(0 0 2px rgba(0,0,0,.5));pointer-events:none;transition:stroke .2s}
